@@ -148,7 +148,36 @@ textarea.field{height:auto;padding:10px 12px;font-size:15px;resize:vertical}
 .apn.free{color:var(--mut);border-style:dashed;font-weight:500}
 .apn.none{border:0;color:#555;padding:4px 0}
 
-.topbar{max-width:520px;margin:0 auto;padding:14px 20px 0;display:flex;justify-content:flex-end}
+/* สรุปทั้งสัปดาห์ (โค้ช) */
+.wrap.wide{max-width:1180px}
+.seg.vw{max-width:360px}
+.sumrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sumrow>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.sumrow .v{font-family:Inter,sans-serif;font-size:22px;font-weight:700}
+.sumrow .k{font-size:12px;color:var(--mut)}
+.wkwrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;-webkit-overflow-scrolling:touch}
+table.wk{border-collapse:separate;border-spacing:0;min-width:820px;width:100%;font-size:13px;table-layout:fixed}
+.wk th,.wk td{border:0;border-bottom:1px solid var(--line);border-right:1px solid #222;padding:6px 4px;text-align:center;vertical-align:middle}
+.wk thead th{background:#111;color:var(--gold);font-weight:800;font-size:14px;line-height:1.25;padding:8px 4px}
+.wk thead th small{display:block;font-family:Inter,sans-serif;font-size:11px;font-weight:600;color:var(--mut)}
+.wk thead th.today{background:var(--gold);color:#0B0B0B}
+.wk thead th.today small{color:#3a300c}
+.wk .tcol{position:sticky;left:0;z-index:2;background:#141414;width:96px;font-family:Inter,sans-serif;font-weight:700;white-space:nowrap;color:var(--txt);font-size:13px}
+.wk thead .tcol{z-index:3;color:var(--gold)}
+.wk td.today{background:#17140a}
+.wk td.past>*{opacity:.45}
+.wn{display:inline-block;margin:2px;font-size:13px;line-height:1.3;font-weight:700;white-space:nowrap;border:1px solid #444;border-radius:999px;padding:4px 10px;background:transparent;color:var(--txt);word-break:keep-all}
+.wn.wok{border-color:var(--gold);background:#221d0b}
+.wn.wlv{color:var(--gold);text-decoration:line-through;border-style:dashed}
+.wfree{font-size:12px;color:#5f5f5f}
+.wbusy{font-size:12px;color:#8a8a8a;background:#1c1c1c;border-radius:6px;padding:3px 8px}
+.wk tr.brk td{background:#0E0E0E;color:var(--mut);font-size:12px;padding:8px 4px}
+.wk tr.brk td+td{text-align:left;padding-left:16px}
+.wk tfoot td{background:#111;color:var(--gold);font-weight:700;font-size:12px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mut);align-items:center}
+.legend .wn{font-size:11px;padding:2px 8px;margin:0 4px 0 0}
+
+.topbar{max-width:1180px;margin:0 auto;padding:14px 20px 0;display:flex;justify-content:flex-end}
 .refresh{height:40px;padding:0 14px;border-radius:999px;border:1px solid #333;background:transparent;color:var(--sub);font-weight:700}
 </style>
 </head>
@@ -205,6 +234,8 @@ document.getElementById('sheetbg').onclick=function(e){ if(e.target.id==='sheetb
 
 // ── ตารางนัดเทรน (PT + โค้ช) ──
 var AP=null, APDAY=null;
+var PTVIEW=(function(){ try{ return localStorage.getItem('cds_ptview')||'mine'; }catch(e){ return 'mine'; } })();
+var APVIEW=(function(){ try{ var v=localStorage.getItem('cds_view'); if(v) return v; }catch(e){} return window.innerWidth>=700?'week':'day'; })();
 function appt(){
   mode(null);
   call('getAppt',[],function(d){ AP=d; if(d.role==='coach') coachAppt(); else ptAppt(); });
@@ -218,6 +249,11 @@ function ptAppt(){
   sub.appendChild(el('div','mut','คุณ'+d.name+' · สัปดาห์ '+weekLabel(d)));
   a.appendChild(sub);
   var cp=d.confirmed?el('div','pill','โค้ชยืนยันนัดสัปดาห์นี้แล้ว'):el('div','aptag','รอโค้ชยืนยันนัด'); cp.style.alignSelf='flex-start'; a.appendChild(cp);
+  var pv=PTVIEW==='week'; a.classList.toggle('wide',pv);
+  var sg=el('div','seg vw');
+  [['mine','นัดของฉัน'],['week','ตารางทั้งสัปดาห์']].forEach(function(v){ sg.appendChild(btn(PTVIEW===v[0]?'on':'',v[1],function(){ PTVIEW=v[0]; try{localStorage.setItem('cds_ptview',v[0]);}catch(e){} window.scrollTo(0,0); ptAppt(); })); });
+  a.appendChild(sg);
+  if(pv){ ptWeek(d,a); return; }
   if(!d.mine.length){
     var c=el('div','card'); c.appendChild(el('div',null,'สัปดาห์นี้ยังไม่มีนัดในตาราง'));
     c.appendChild(el('div','mut','โค้ชอัปเดตตารางทุกวันอาทิตย์ ถ้ามีคำถามติดต่อโค้ชได้เลยครับ')); a.appendChild(c);
@@ -245,6 +281,33 @@ function ptAppt(){
     d.history.forEach(function(h){ var c=el('div','card row'); c.appendChild(el('div',null,'ไป '+h.to)); c.appendChild(el('span','aptag'+(h.status==='รอโค้ชอนุมัติ'?' on':''),h.status)); a.appendChild(c); });
   }
   var n=el('div','coachtip','เปลี่ยนแปลงเวลาเทรนหรือติดภารกิจ แจ้งก่อนวันนัดเทรน · โค้ชอัปเดตตารางทุกวันอาทิตย์'); a.appendChild(n);
+}
+function ptWeek(d,a){
+  var wrap=el('div','wkwrap'), t=el('table','wk');
+  var cg=el('colgroup'); var c0=el('col'); c0.style.width='96px'; cg.appendChild(c0); d.days.forEach(function(){ cg.appendChild(el('col')); }); t.appendChild(cg);
+  var hd=el('thead'), hr=el('tr'); hr.appendChild(el('th','tcol','เวลา'));
+  d.days.forEach(function(z){ var th=el('th',z.today?'today':'',z.name||z.dow); th.appendChild(el('small',null,z.dm)); hr.appendChild(th); });
+  hd.appendChild(hr); t.appendChild(hd);
+  var tb=el('tbody'), base=((d.week||[])[0]||{slots:[]}).slots, prev=null;
+  base.forEach(function(s0,si){
+    var tp=tParse(s0.time);
+    if(prev&&tp&&tp.s>prev.e){ var br=el('tr','brk'); br.appendChild(el('td','tcol',fmtT(prev.e)+'-'+fmtT(tp.s))); var bc=el('td',null,'พักช่วงกลางวัน'); bc.colSpan=d.days.length; br.appendChild(bc); tb.appendChild(br); }
+    prev=tp||prev;
+    var tr=el('tr'); tr.appendChild(el('td','tcol',s0.time));
+    d.week.forEach(function(g,di){
+      var s=g.slots[si]||{}, td=el('td',(d.days[di].today?'today ':'')+(s.past?'past':''));
+      if(s.mine) td.appendChild(el('span','wn '+(s.leave?'wlv':'wok'),s.leave?'ลาแล้ว':'นัดของคุณ'));
+      else if(s.busy) td.appendChild(el('span','wbusy','มีนัด'));
+      else if(s.free) td.appendChild(el('span','wfree','ว่าง'));
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb); wrap.appendChild(t); a.appendChild(wrap);
+  var lg=el('div','legend');
+  lg.appendChild(el('span','wn wok','นัดของคุณ')); lg.appendChild(el('span','wbusy','มีนัด')); lg.appendChild(el('span','wfree','ว่าง'));
+  lg.appendChild(el('span',null,'· อยากย้ายไปคิวว่าง กด "นัดของฉัน" › ขอเลื่อนนัด'));
+  a.appendChild(lg);
 }
 function leaveSheet(x){
   var sh=sheet('แจ้งลาเทรน');
@@ -282,9 +345,13 @@ function moveSheet(x){
 function coachAppt(){
   var d=AP, a=app();
   if(!APDAY || !d.days.some(function(z){ return z.ymd===APDAY; })){ var t=d.days.filter(function(z){ return z.today; })[0]; APDAY=(t||d.days[0]||{}).ymd; }
+  var wk=APVIEW==='week'; a.classList.toggle('wide',wk);
   a.appendChild(el('div','kick','COACH · SCHEDULE'));
   a.appendChild(el('h1',null,'สัปดาห์ '+weekLabel(d)));
   a.appendChild(el('div','mut','นัดทั้งหมด '+d.total+' คิว · ว่าง '+d.free+' คิว'));
+  var sg=el('div','seg vw');
+  [['day','รายวัน'],['week','ทั้งสัปดาห์']].forEach(function(v){ sg.appendChild(btn(APVIEW===v[0]?'on':'',v[1],function(){ APVIEW=v[0]; try{localStorage.setItem('cds_view',v[0]);}catch(e){} window.scrollTo(0,0); coachAppt(); })); });
+  a.appendChild(sg);
   if(d.pending.length){
     a.appendChild(el('h2',null,'คำขอเลื่อนนัด · '+d.pending.length));
     d.pending.forEach(function(q){
@@ -297,6 +364,7 @@ function coachAppt(){
       r.appendChild(no); r.appendChild(ok); c.appendChild(r); a.appendChild(c);
     });
   }
+  if(wk){ weekView(d,a); return; }
   var ch=el('div','chips');
   d.days.forEach(function(z){ var b=btn('chip'+(z.ymd===APDAY?' on':''),z.dow+' '+z.dm,function(){ APDAY=z.ymd; window.scrollTo(0,0); coachAppt(); }); ch.appendChild(b); });
   a.appendChild(ch);
@@ -312,6 +380,46 @@ function coachAppt(){
   });
   a.appendChild(el('div','mut','แตะชื่อเพื่อยืนยันนัด · ขอบทอง = ยืนยันแล้ว · ขีดทับ = ลา · เส้นประ = ว่าง'));
 }
+function tParse(t){ var m=String(t).match(/^(\d{1,2})[.:](\d{2})\s*-\s*(\d{1,2})[.:](\d{2})/); return m?{s:+m[1]*60+ +m[2], e:+m[3]*60+ +m[4]}:null; }
+function weekView(d,a){
+  var people={}, okp={}, lv=0;
+  d.grid.forEach(function(g){ g.slots.forEach(function(s){ s.names.forEach(function(o){ people[o.n]=1; if(o.ok) okp[o.n]=1; if(o.leave) lv++; }); }); });
+  var np=Object.keys(people).length, nok=Object.keys(okp).length;
+  var sr=el('div','sumrow');
+  [[d.total,'นัดทั้งหมด (คิว)'],[d.free,'คิวว่าง'],[nok+'/'+np,'ยืนยันแล้ว (คน)'],[lv,'แจ้งลา']].forEach(function(x){ var b=el('div'); b.appendChild(el('div','v',String(x[0]))); b.appendChild(el('div','k',x[1])); sr.appendChild(b); });
+  a.appendChild(sr);
+  var wrap=el('div','wkwrap'), t=el('table','wk');
+  var cg=el('colgroup'); var c0=el('col'); c0.style.width='96px'; cg.appendChild(c0); d.days.forEach(function(){ cg.appendChild(el('col')); }); t.appendChild(cg);
+  var hd=el('thead'), hr=el('tr'); hr.appendChild(el('th','tcol','เวลา'));
+  d.days.forEach(function(z){ var th=el('th',z.today?'today':'',z.name||z.dow); th.appendChild(el('small',null,z.dm)); hr.appendChild(th); });
+  hd.appendChild(hr); t.appendChild(hd);
+  var tb=el('tbody'), base=(d.grid[0]||{slots:[]}).slots, prev=null, per=d.days.map(function(){ return 0; });
+  base.forEach(function(s0,si){
+    var tp=tParse(s0.time);
+    if(prev&&tp&&tp.s>prev.e){
+      var br=el('tr','brk'); var bt=el('td','tcol',fmtT(prev.e)+'-'+fmtT(tp.s)); br.appendChild(bt);
+      var bc=el('td',null,'พักช่วงกลางวัน'); bc.colSpan=d.days.length; br.appendChild(bc); tb.appendChild(br);
+    }
+    prev=tp||prev;
+    var tr=el('tr'); tr.appendChild(el('td','tcol',s0.time));
+    d.grid.forEach(function(g,di){
+      var s=g.slots[si]||{names:[]}, td=el('td',(d.days[di].today?'today ':'')+(s.past?'past':''));
+      if(s.free) td.appendChild(el('span','wfree','ว่าง'));
+      s.names.forEach(function(o){ per[di]++; var b=btn('wn'+(o.leave?' wlv':o.ok?' wok':''),o.n,function(){ confirmSheet(o); }); b.title=o.n+' · '+(o.st||'ยังไม่มีสถานะ'); td.appendChild(b); });
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb);
+  var tf=el('tfoot'), fr=el('tr'); fr.appendChild(el('td','tcol','รวม'));
+  per.forEach(function(n){ fr.appendChild(el('td',null,n?n+' คน':'–')); }); tf.appendChild(fr); t.appendChild(tf);
+  wrap.appendChild(t); a.appendChild(wrap);
+  var lg=el('div','legend');
+  [['wn wok','ชื่อ','ยืนยันแล้ว'],['wn','ชื่อ','ยังไม่ยืนยัน'],['wn wlv','ชื่อ','แจ้งลา']].forEach(function(x){ var w=el('span'); w.appendChild(el('span',x[0],x[1])); w.appendChild(document.createTextNode(x[2])); lg.appendChild(w); });
+  lg.appendChild(el('span',null,'· แตะชื่อเพื่อยืนยันนัด · เลื่อนตารางซ้าย-ขวาได้'));
+  a.appendChild(lg);
+}
+function fmtT(m){ return Math.floor(m/60)+'.'+('0'+m%60).slice(-2); }
 function confirmSheet(o){
   var sh=sheet('สถานะนัด '+o.n);
   sh.appendChild(el('div','kick','CONFIRM'));
