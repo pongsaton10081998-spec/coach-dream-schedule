@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0B0B">
+<title>ตารางนัดเทรน · Coach Dream</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&family=Inter:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#0B0B0B;--card:#161616;--line:#2A2A2A;--gold:#D4AF37;--txt:#F5F5F5;--mut:#A3A3A3;--sub:#CFCFCF;--soft:#1F1B0E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:Sarabun,sans-serif;font-size:15px;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit}
+a{color:var(--gold);text-decoration:none}
+.wrap{max-width:520px;margin:0 auto;padding:22px 20px 110px;display:flex;flex-direction:column;gap:14px}
+.kick{font-family:Inter,sans-serif;font-size:11px;letter-spacing:3px;color:var(--gold);font-weight:700}
+h1{margin:6px 0 0;font-size:26px;font-weight:800;line-height:1.2}
+h2{margin:6px 0 0;font-size:17px;font-weight:800}
+.mut{color:var(--mut);font-size:13px}
+.pill{display:inline-flex;margin-top:6px;font-size:13px;color:#0B0B0B;background:var(--gold);border-radius:999px;padding:3px 10px;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.card.hi{border:1.5px solid var(--gold);border-radius:18px;padding:16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.avatar{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold);font-weight:700;font-family:Inter,sans-serif;background:none;flex:none}
+.week7{display:grid;gap:6px;margin-top:12px;text-align:center;font-size:12px;color:var(--mut)}
+.wd{width:34px;height:34px;margin:0 auto 4px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;box-sizing:border-box}
+.wd.train{border:1px dashed #555}
+.wd.done{background:var(--gold);border:0;color:#0B0B0B}
+.wd.next{border:2px solid var(--gold);color:var(--gold)}
+.today .lbl1{font-size:13px;color:var(--gold);font-weight:700;letter-spacing:.5px}
+.big{font-size:24px;font-weight:800}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:12px;border:0;background:var(--gold);color:#0B0B0B;font-size:17px;font-weight:800;width:100%}
+.ghost{display:flex;align-items:center;justify-content:center;height:48px;border-radius:12px;border:1px solid #444;background:transparent;color:var(--txt);font-size:15px;font-weight:700;width:100%}
+.note-card{display:flex;gap:12px}
+.ic{width:36px;height:36px;flex:none;border-radius:50%;background:#2A2410;color:var(--gold);display:flex;align-items:center;justify-content:center}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--txt);font-size:15px;font-weight:700;display:flex;align-items:center;gap:10px;text-align:left;min-height:52px}
+.nav{position:fixed;left:0;right:0;bottom:0;height:calc(68px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--line);background:#111;z-index:5}
+.nav .in2{max-width:520px;margin:0 auto;height:68px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.nb{background:none;border:0;color:var(--mut);font-size:11px;white-space:nowrap;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.nb.on{color:var(--gold);font-weight:700}
+/* โปรแกรม */
+.bar{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid #1F1F1F;max-width:520px;margin:0 auto}
+.back{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--txt);background:none;border:0;flex:none}
+.count{font-family:Inter,sans-serif;font-size:13px;color:var(--gold);font-weight:700}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;padding:0 14px;border-radius:999px;border:1px solid #333;background:transparent;color:var(--sub);font-weight:600;font-size:14px}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#0B0B0B;font-weight:800}
+.chip.done:not(.on){border-color:#5c4d17;color:var(--gold)}
+.ex{background:var(--card);border:1.5px solid var(--gold);border-radius:16px;padding:14px}
+.exname{font-size:19px;font-weight:800;line-height:1.3}
+.opill{flex:none;font-size:13px;font-weight:700;border:1px solid var(--gold);border-radius:999px;padding:6px 10px;display:flex;align-items:center;gap:4px;background:none;color:var(--gold)}
+.prevbox{margin-top:8px;font-size:13px;color:var(--sub);background:var(--soft);border-radius:10px;padding:8px 10px}
+.prevbox b{color:var(--gold)}
+.grid{display:grid;grid-template-columns:36px repeat(2,minmax(0,1fr)) 44px;gap:8px;align-items:center;margin-top:6px}
+.gh{font-size:12px;color:var(--mut);margin-top:10px}
+.sn{font-family:Inter,sans-serif;font-weight:700;color:var(--gold);text-align:center}
+.sn small{display:block;font-family:Sarabun;font-weight:400;font-size:10px;color:var(--mut)}
+.in{width:100%;height:44px;border-radius:10px;border:1px solid #333;background:var(--bg);color:var(--txt);text-align:center;font-size:17px;font-weight:700}
+.in:focus,.field:focus,.search input:focus{outline:none;border-color:var(--gold)}
+.prev{grid-column:2/4;font-size:12px;color:var(--mut);margin-top:-4px}
+.ok{width:44px;height:44px;border-radius:10px;border:1px solid #444;background:transparent;color:#777;display:flex;align-items:center;justify-content:center}
+.ok.saved{background:var(--gold);border:0;color:#0B0B0B}
+.ok.busy{opacity:.5}
+.swapt{display:inline-block;margin-top:4px;font-size:12px;color:#0B0B0B;background:var(--gold);border-radius:999px;padding:2px 8px;font-weight:700}
+.coachtip{margin-top:8px;font-size:13px;color:var(--sub);line-height:1.5;white-space:pre-line}
+.nextrow{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px;display:flex;align-items:center;gap:12px;color:var(--txt);width:100%;text-align:left}
+.num{width:28px;height:28px;border-radius:50%;border:1px solid #444;display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif;font-size:12px;color:var(--mut);flex:none}
+.num.done{background:var(--gold);border:0;color:#0B0B0B}
+.foot{position:fixed;left:0;right:0;bottom:0;padding:12px 20px calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#111;z-index:5}
+.foot .in2{max-width:520px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.tbox{flex:1;height:48px;border-radius:12px;background:var(--soft);border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;gap:8px;color:var(--gold)}
+.tnum{font-family:Inter,sans-serif;font-size:20px;font-weight:700;color:var(--gold)}
+/* รายละเอียดท่า */
+.video{height:196px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.video.vplay{height:auto;aspect-ratio:16/9;padding:0;overflow:hidden;background:#000}
+.video.vplay.tall{aspect-ratio:9/16;max-height:58vh;width:auto;margin:0 auto}
+.video.vplay iframe{width:100%;height:100%;border:0;display:block}
+.play{width:64px;height:64px;border-radius:50%;background:var(--gold);color:#0B0B0B;display:flex;align-items:center;justify-content:center}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:13px}
+.tag{border:1px solid #444;border-radius:999px;padding:3px 10px;color:var(--sub)}
+.tag.on{background:var(--gold);border-color:var(--gold);color:#0B0B0B;font-weight:700}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--card);border-radius:12px;padding:4px}
+.seg button{height:44px;border:0;border-radius:9px;background:transparent;color:var(--mut);font-weight:700;font-size:15px}
+.seg button.on{background:var(--gold);color:#0B0B0B;font-weight:800}
+.steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.steps li{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.5}
+.steps span.n{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold);font-family:Inter,sans-serif;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.err{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.5}
+/* คลังท่า */
+.search{display:flex;align-items:center;gap:8px;height:46px;border-radius:12px;background:var(--card);border:1px solid var(--line);padding:0 14px}
+.search input{flex:1;border:0;outline:0;background:transparent;color:var(--txt);font-size:15px}
+.wrapchips{display:flex;flex-wrap:wrap;gap:6px}
+.lib{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;align-items:center;gap:12px;color:var(--txt);width:100%;text-align:left}
+.thumb{width:64px;height:52px;flex:none;border-radius:10px;background:#222;display:flex;align-items:center;justify-content:center;color:var(--gold)}
+.intag{flex:none;font-size:11px;font-weight:700;color:#0B0B0B;background:var(--gold);border-radius:999px;padding:2px 8px}
+/* ความคืบหน้า */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stats .v{font-family:Inter,sans-serif;font-size:20px;font-weight:700}
+.stats .d{font-size:12px;color:var(--gold)}
+.photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.ph{height:150px;border-radius:12px;background:#222;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--mut);overflow:hidden;position:relative}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph .cap{position:absolute;left:8px;bottom:6px;font-size:12px;color:#fff;background:rgba(0,0,0,.6);border-radius:6px;padding:1px 6px}
+.ph.add{background:none;border:1.5px dashed var(--gold);color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--gold);font-weight:700;white-space:nowrap}
+.tbl{overflow-x:auto}
+svg.chart{display:block;width:100%;height:140px;margin-top:8px}
+/* เช็กอิน */
+.field{width:100%;-webkit-appearance:none;appearance:none;height:46px;border-radius:12px;border:1px solid #333;background:var(--card);color:var(--txt);padding:0 12px;font-size:16px;margin-top:4px}
+textarea.field{height:auto;padding:10px 12px;font-size:15px;resize:vertical}
+.lbl{display:block;font-size:13px;color:var(--mut)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
+.sc{height:42px;border-radius:10px;border:1px solid #333;background:var(--card);color:var(--sub);font-weight:700;font-size:16px}
+.sc.on{background:var(--gold);border-color:var(--gold);color:#0B0B0B}
+.guide{padding:10px 12px;background:var(--soft);border-radius:12px;font-size:13px;color:var(--sub);line-height:1.55}
+/* ทั่วไป */
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet{width:100%;max-width:520px;background:#141414;border-top:2px solid var(--gold);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.opt{width:100%;text-align:left;min-height:52px;margin-top:8px;padding:10px 14px;border-radius:12px;border:1px solid #333;background:var(--card);color:var(--txt);font-weight:700}
+.opt.on{border-color:var(--gold);background:var(--soft)}
+.opt span{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.warn{margin-top:10px;padding:10px 12px;border-radius:12px;background:#2a1414;border:1px solid #7a3b3b;color:#f1c9c9;font-size:13px;line-height:1.5}
+.btns{display:flex;gap:8px;margin-top:4px}
+.btns>*{flex:1;width:auto}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--gold);color:#0B0B0B;font-weight:700;padding:10px 16px;border-radius:999px;display:none;z-index:10;max-width:90%;text-align:center}
+.center{text-align:center;padding:60px 20px;color:var(--mut)}
+.ap.dim,.apslot.dim{opacity:.55}
+.apday{font-weight:800;font-size:15px}
+.aptime{font-family:Inter,sans-serif;font-size:24px;font-weight:700;margin:2px 0}
+.aptag{flex:none;font-size:12px;font-weight:700;border:1px solid #444;color:var(--sub);border-radius:999px;padding:3px 10px}
+.aptag.on{border-color:var(--gold);color:var(--gold)}
+.apslot{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.aptime2{font-family:Inter,sans-serif;font-weight:700;font-size:14px;width:92px;flex:none}
+.apnames{display:flex;flex-wrap:wrap;gap:6px}
+.apn{font-size:14px;font-weight:700;border:1px solid #444;border-radius:999px;padding:4px 12px;background:transparent;color:var(--txt);min-height:36px}
+.apn.ok{border-color:var(--gold)}
+.apn.leave{color:var(--gold);text-decoration:line-through;border-style:dashed}
+.apn.free{color:var(--mut);border-style:dashed;font-weight:500}
+.apn.none{border:0;color:#555;padding:4px 0}
+
+.topbar{max-width:520px;margin:0 auto;padding:14px 20px 0;display:flex;justify-content:flex-end}
+.refresh{height:40px;padding:0 14px;border-radius:999px;border:1px solid #333;background:transparent;color:var(--sub);font-weight:700}
+</style>
+</head>
+<body>
+<div class="topbar"><button class="refresh" id="refresh" type="button">รีเฟรช</button></div>
+<div class="wrap" id="app" style="padding-bottom:40px"><div class="center">กำลังโหลด…</div></div>
+<div class="sheetbg" id="sheetbg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+// ── ตั้งค่า: ลิงก์ Apps Script (Web app URL ที่ลงท้ายด้วย /exec) ──
+// ลิงก์ที่โค้ชส่งมี ?api= อยู่แล้ว ถ้าเปิดหน้าเองโดยไม่มี ใช้ค่าที่จำไว้ หรือค่าด้านล่าง
+var API_DEFAULT = '';
+var Q = new URLSearchParams(location.search);
+function store(k, v){ try{ if(v) localStorage.setItem(k, v); return v || localStorage.getItem(k) || ''; }catch(e){ return v || ''; } }
+var API_URL = store('cds_api', Q.get('api')) || API_DEFAULT;
+var TOKEN = store('cds_token', /^[a-f0-9]{32}$/.test(Q.get('t')||'') ? Q.get('t') : '');
+var START = (Q.get('v')||'').replace(/[^a-z]/g,'');
+if (Q.get('t') || Q.get('api')) { try { history.replaceState(null, '', location.pathname + (START ? '?v=' + START : '')); } catch(e){} }
+
+// จำลอง google.script.run ให้คุยกับ Apps Script ผ่าน fetch (โค้ดหน้าแอปเดิมใช้ต่อได้ทั้งหมด)
+var google = { script: { run: (function(){
+  function make(ok, err){
+    return new Proxy({}, { get: function(_, name){
+      if (name === 'withSuccessHandler') return function(f){ return make(f, err); };
+      if (name === 'withFailureHandler') return function(f){ return make(ok, f); };
+      return function(){
+        var args = Array.prototype.slice.call(arguments);
+        if (!API_URL) { (err||function(){})(new Error('ยังไม่ได้ตั้งค่าลิงก์ระบบ เปิดจากลิงก์ที่โค้ชส่งให้อีกครั้ง')); return; }
+        fetch(API_URL + (API_URL.indexOf('?') < 0 ? '?' : '&') + 'api=1', { method: 'POST', body: JSON.stringify({ fn: name, args: args }) })
+          .then(function(r){ return r.json(); })
+          .then(function(j){ if (j.ok) (ok||function(){})(j.data); else (err||function(){})(new Error(j.error)); })
+          .catch(function(){ (err||function(){})(new Error('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง')); });
+      };
+    }});
+  }
+  return make(null, null);
+})() } };
+</script>
+<script>
+var I={back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'};
+function el(tag, cls, text){ var e=document.createElement(tag); if(cls)e.className=cls; if(text!==undefined&&text!==null)e.textContent=text; return e; }
+function btn(cls, text, fn){ var b=el('button',cls,text); b.type='button'; if(fn)b.onclick=fn; return b; }
+function toast(m){ var t=document.getElementById('toast'); t.textContent=m; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(function(){ t.style.display='none'; },2600); }
+function fail(e){ toast((e && e.message) || 'เกิดข้อผิดพลาด ลองใหม่อีกครั้ง'); }
+function app(){ var a=document.getElementById('app'); a.textContent=''; return a; }
+function call(fn, args, ok){
+  var r=google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){ app().appendChild(el('div','center',(e&&e.message)||'โหลดไม่สำเร็จ')); });
+  r[fn].apply(r,[TOKEN].concat(args||[]));
+}
+function mode(){ window.scrollTo(0,0); app().appendChild(el('div','center','กำลังโหลด…')); }
+function sheet(label){ var sh=document.getElementById('sheet'); sh.textContent=''; sh.setAttribute('aria-label',label); document.getElementById('sheetbg').style.display='flex'; return sh; }
+function closeSheet(){ document.getElementById('sheetbg').style.display='none'; }
+document.getElementById('sheetbg').onclick=function(e){ if(e.target.id==='sheetbg') closeSheet(); };
+
+// ── ตารางนัดเทรน (PT + โค้ช) ──
+var AP=null, APDAY=null;
+function appt(){
+  mode(null);
+  call('getAppt',[],function(d){ AP=d; if(d.role==='coach') coachAppt(); else ptAppt(); });
+}
+function weekLabel(d){ return d.days.length ? d.days[0].dm+' – '+d.days[d.days.length-1].dm : ''; }
+function ptAppt(){
+  var d=AP, a=app();
+  a.appendChild(el('div','kick','TRAINING SCHEDULE'));
+  a.appendChild(el('h1',null,'ตารางนัดเทรน'));
+  var sub=el('div','row'); sub.style.justifyContent='flex-start';
+  sub.appendChild(el('div','mut','คุณ'+d.name+' · สัปดาห์ '+weekLabel(d)));
+  a.appendChild(sub);
+  var cp=d.confirmed?el('div','pill','โค้ชยืนยันนัดสัปดาห์นี้แล้ว'):el('div','aptag','รอโค้ชยืนยันนัด'); cp.style.alignSelf='flex-start'; a.appendChild(cp);
+  if(!d.mine.length){
+    var c=el('div','card'); c.appendChild(el('div',null,'สัปดาห์นี้ยังไม่มีนัดในตาราง'));
+    c.appendChild(el('div','mut','โค้ชอัปเดตตารางทุกวันอาทิตย์ ถ้ามีคำถามติดต่อโค้ชได้เลยครับ')); a.appendChild(c);
+  }
+  d.mine.forEach(function(x){
+    var c=el('div','card ap'+(x.past||x.leave?' dim':'')); if(!x.past&&!x.leave) c.className='card hi ap';
+    var top=el('div','row'); var l=el('div');
+    l.appendChild(el('div','apday',x.label.split(' · ')[0]));
+    var t=el('div','aptime',x.time+' น.'); if(x.leave) t.style.textDecoration='line-through'; l.appendChild(t);
+    if(x.with.length) l.appendChild(el('div','mut','เทรนคู่กับ '+x.with.join(', ')));
+    top.appendChild(l);
+    var tag=x.leave?'แจ้งลาแล้ว':x.pending?'รอโค้ชอนุมัติเลื่อน':x.past?'ผ่านไปแล้ว':'';
+    if(tag) top.appendChild(el('span','aptag'+(x.pending?' on':''),tag));
+    c.appendChild(top);
+    if(!x.past&&!x.leave&&!x.pending){
+      var r=el('div','btns');
+      r.appendChild(btn('ghost','แจ้งลา',function(){ leaveSheet(x); }));
+      var m=btn('gbtn','ขอเลื่อนนัด',function(){ moveSheet(x); }); m.style.fontSize='15px'; r.appendChild(m);
+      c.appendChild(r);
+    }
+    a.appendChild(c);
+  });
+  if(d.history.length){
+    a.appendChild(el('h2',null,'คำขอเลื่อนนัดล่าสุด'));
+    d.history.forEach(function(h){ var c=el('div','card row'); c.appendChild(el('div',null,'ไป '+h.to)); c.appendChild(el('span','aptag'+(h.status==='รอโค้ชอนุมัติ'?' on':''),h.status)); a.appendChild(c); });
+  }
+  var n=el('div','coachtip','เปลี่ยนแปลงเวลาเทรนหรือติดภารกิจ แจ้งก่อนวันนัดเทรน · โค้ชอัปเดตตารางทุกวันอาทิตย์'); a.appendChild(n);
+}
+function leaveSheet(x){
+  var sh=sheet('แจ้งลาเทรน');
+  sh.appendChild(el('div','kick','LEAVE')); sh.appendChild(el('h1',null,x.label));
+  var today=AP.days.filter(function(dd){ return dd.today; })[0];
+  if(today && today.ymd===x.ymd) sh.appendChild(el('div','warn','นัดวันนี้จะบันทึกเป็น "ลากะทันหัน" ตามเงื่อนไข แจ้งก่อนวันนัดเทรน'));
+  var lb=el('label','lbl','เหตุผล (ไม่บังคับ)'); var ta=el('textarea','field'); ta.rows=3; ta.placeholder='เช่น ติดงานด่วน'; lb.appendChild(ta); lb.style.marginTop='12px'; sh.appendChild(lb);
+  var row=el('div','btns'); row.appendChild(btn('ghost','ยกเลิก',closeSheet));
+  var g=btn('gbtn','ยืนยันแจ้งลา',function(){
+    g.disabled=true;
+    google.script.run.withSuccessHandler(function(r){ closeSheet(); toast('แจ้งลาแล้ว ('+r.type+') โค้ชได้รับแจ้งแล้ว'); appt(); })
+      .withFailureHandler(function(e){ g.disabled=false; fail(e); }).requestLeave(TOKEN,x.ymd,x.time,ta.value);
+  }); g.style.flex='1.4'; row.appendChild(g); sh.appendChild(row);
+}
+function moveSheet(x){
+  var sh=sheet('ขอเลื่อนนัด'), pick=null, opts=[];
+  sh.appendChild(el('div','kick','RESCHEDULE')); sh.appendChild(el('h1',null,'จาก '+x.label));
+  if(x.with.length) sh.appendChild(el('div','warn','นัดนี้เทรนคู่กับ '+x.with.join(', ')+' · ถ้าโค้ชอนุมัติ จะย้ายเฉพาะคุณไปคิวใหม่'));
+  if(!AP.open.length){ sh.appendChild(el('div','coachtip','สัปดาห์นี้ไม่มีคิวว่างแล้ว ติดต่อโค้ชเพื่อหาเวลาอื่นได้เลยครับ')); var r0=el('div','btns'); r0.appendChild(btn('ghost','ปิด',closeSheet)); sh.appendChild(r0); return; }
+  sh.appendChild(el('div','mut','เลือกคิวว่างที่สะดวก'));
+  var last='';
+  AP.open.forEach(function(o){
+    if(o.ymd!==last){ last=o.ymd; var h=el('div','lbl',o.dow+' '+o.dm); h.style.marginTop='12px'; sh.appendChild(h); }
+    var b=btn('opt',o.time+' น.',function(){ pick=o; opts.forEach(function(z){ z.classList.remove('on'); }); b.classList.add('on'); }); b.style.minHeight='46px'; opts.push(b); sh.appendChild(b);
+  });
+  var lb=el('label','lbl','เหตุผล (ไม่บังคับ)'); var ta=el('textarea','field'); ta.rows=2; lb.appendChild(ta); lb.style.marginTop='12px'; sh.appendChild(lb);
+  var row=el('div','btns'); row.appendChild(btn('ghost','ยกเลิก',closeSheet));
+  var g=btn('gbtn','ส่งคำขอ',function(){
+    if(!pick){ toast('เลือกคิวว่างก่อน'); return; }
+    g.disabled=true;
+    google.script.run.withSuccessHandler(function(){ closeSheet(); toast('ส่งคำขอแล้ว ดูผลได้ในหน้านี้ภายใน 24 ชม.'); appt(); })
+      .withFailureHandler(function(e){ g.disabled=false; fail(e); }).requestMove(TOKEN,x.ymd,x.time,pick.ymd,pick.time,ta.value);
+  }); g.style.flex='1.4'; row.appendChild(g); sh.appendChild(row);
+}
+function coachAppt(){
+  var d=AP, a=app();
+  if(!APDAY || !d.days.some(function(z){ return z.ymd===APDAY; })){ var t=d.days.filter(function(z){ return z.today; })[0]; APDAY=(t||d.days[0]||{}).ymd; }
+  a.appendChild(el('div','kick','COACH · SCHEDULE'));
+  a.appendChild(el('h1',null,'สัปดาห์ '+weekLabel(d)));
+  a.appendChild(el('div','mut','นัดทั้งหมด '+d.total+' คิว · ว่าง '+d.free+' คิว'));
+  if(d.pending.length){
+    a.appendChild(el('h2',null,'คำขอเลื่อนนัด · '+d.pending.length));
+    d.pending.forEach(function(q){
+      var c=el('div','card hi'); c.appendChild(el('div','apday',q.name));
+      c.appendChild(el('div',null,'จาก '+q.from)); var to=el('div',null,'ไป '+q.to); to.style.color='var(--gold)'; to.style.fontWeight='700'; c.appendChild(to);
+      if(q.reason) c.appendChild(el('div','mut','เหตุผล: '+q.reason));
+      var r=el('div','btns');
+      var no=btn('ghost','ไม่อนุมัติ',function(){ decide(q,false,no,ok); });
+      var ok=btn('gbtn','อนุมัติ · ย้ายในตาราง',function(){ decide(q,true,no,ok); }); ok.style.fontSize='15px'; ok.style.flex='1.4';
+      r.appendChild(no); r.appendChild(ok); c.appendChild(r); a.appendChild(c);
+    });
+  }
+  var ch=el('div','chips');
+  d.days.forEach(function(z){ var b=btn('chip'+(z.ymd===APDAY?' on':''),z.dow+' '+z.dm,function(){ APDAY=z.ymd; window.scrollTo(0,0); coachAppt(); }); ch.appendChild(b); });
+  a.appendChild(ch);
+  var g=d.grid.filter(function(z){ return z.ymd===APDAY; })[0];
+  (g?g.slots:[]).forEach(function(s){
+    var c=el('div','card apslot'+(s.past?' dim':''));
+    c.appendChild(el('div','aptime2',s.time));
+    var box=el('div','apnames');
+    if(s.free) box.appendChild(el('span','apn free','ว่าง'));
+    else if(!s.names.length) box.appendChild(el('span','apn none','—'));
+    s.names.forEach(function(o){ var t=btn('apn'+(o.leave?' leave':o.ok?' ok':''),o.n,function(){ confirmSheet(o); }); t.setAttribute('aria-label',o.n+' · '+(o.st||'ยังไม่มีสถานะ')); box.appendChild(t); });
+    c.appendChild(box); a.appendChild(c);
+  });
+  a.appendChild(el('div','mut','แตะชื่อเพื่อยืนยันนัด · ขอบทอง = ยืนยันแล้ว · ขีดทับ = ลา · เส้นประ = ว่าง'));
+}
+function confirmSheet(o){
+  var sh=sheet('สถานะนัด '+o.n);
+  sh.appendChild(el('div','kick','CONFIRM'));
+  sh.appendChild(el('h1',null,o.n));
+  sh.appendChild(el('div','mut',o.known?'สถานะสัปดาห์นี้: '+(o.st||'ยังไม่ระบุ'):'ยังไม่มีชื่อนี้ในแท็บ ยืนยันนัด'));
+  if(!o.known){ var r0=el('div','btns'); r0.appendChild(btn('ghost','ปิด',closeSheet)); sh.appendChild(r0); return; }
+  ['ยืนยันแล้ว','ส่งแล้ว รอตอบ','ยังไม่ส่ง'].forEach(function(st){
+    var b=btn('opt'+(o.st===st?' on':''),st,function(){
+      b.disabled=true;
+      google.script.run.withSuccessHandler(function(){ closeSheet(); toast(o.n+' · '+st); appt(); })
+        .withFailureHandler(function(e){ b.disabled=false; fail(e); }).coachConfirm(TOKEN,o.n,st);
+    }); sh.appendChild(b);
+  });
+  var r=el('div','btns'); r.appendChild(btn('ghost','ปิด',closeSheet)); sh.appendChild(r);
+}
+function decide(q,ok,b1,b2){
+  b1.disabled=b2.disabled=true;
+  google.script.run.withSuccessHandler(function(){ toast(ok?'ย้ายในตารางแล้ว ลูกเทรนเห็นในแอปแล้ว':'บันทึกแล้ว · ลูกเทรนเห็นสถานะในแอป'); appt(); })
+    .withFailureHandler(function(e){ b1.disabled=b2.disabled=false; fail(e); }).coachDecide(TOKEN,q.row,ok);
+}
+
+var rf=document.getElementById('refresh'); rf.onclick=function(){ closeSheet(); appt(); };
+if(!TOKEN){ app().appendChild(el('div','center','ลิงก์ไม่ถูกต้อง เปิดจากลิงก์ที่โค้ชส่งให้อีกครั้ง')); }
+else appt();
+</script>
+</body>
+</html>
