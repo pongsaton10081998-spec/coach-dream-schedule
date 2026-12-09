@@ -283,6 +283,7 @@ function ptAppt(){
   var n=el('div','coachtip','เปลี่ยนแปลงเวลาเทรนหรือติดภารกิจ แจ้งก่อนวันนัดเทรน · โค้ชอัปเดตตารางทุกวันอาทิตย์'); a.appendChild(n);
 }
 function ptWeek(d,a){
+  if(!d.week){ var c=el('div','card'); c.appendChild(el('div',null,'ระบบหลังบ้านยังเป็นเวอร์ชันเก่า')); c.appendChild(el('div','mut','โค้ชต้อง Deploy Apps Script เป็นเวอร์ชันใหม่ก่อน หน้านี้ถึงจะแสดงตาราง')); a.appendChild(c); return; }
   var wrap=el('div','wkwrap'), t=el('table','wk');
   var cg=el('colgroup'); var c0=el('col'); c0.style.width='96px'; cg.appendChild(c0); d.days.forEach(function(){ cg.appendChild(el('col')); }); t.appendChild(cg);
   var hd=el('thead'), hr=el('tr'); hr.appendChild(el('th','tcol','เวลา'));
@@ -375,7 +376,7 @@ function coachAppt(){
     var box=el('div','apnames');
     if(s.free) box.appendChild(el('span','apn free','ว่าง'));
     else if(!s.names.length) box.appendChild(el('span','apn none','—'));
-    s.names.forEach(function(o){ var t=btn('apn'+(o.leave?' leave':o.ok?' ok':''),o.n,function(){ confirmSheet(o); }); t.setAttribute('aria-label',o.n+' · '+(o.st||'ยังไม่มีสถานะ')); box.appendChild(t); });
+    s.names.forEach(function(o){ var t=btn('apn'+(o.leave?' leave':o.ok?' ok':''),o.n,function(){ confirmSheet(o,s); }); t.setAttribute('aria-label',o.n+' · '+(o.st||'ยังไม่มีสถานะ')); box.appendChild(t); });
     c.appendChild(box); a.appendChild(c);
   });
   a.appendChild(el('div','mut','แตะชื่อเพื่อยืนยันนัด · ขอบทอง = ยืนยันแล้ว · ขีดทับ = ลา · เส้นประ = ว่าง'));
@@ -405,7 +406,7 @@ function weekView(d,a){
     d.grid.forEach(function(g,di){
       var s=g.slots[si]||{names:[]}, td=el('td',(d.days[di].today?'today ':'')+(s.past?'past':''));
       if(s.free) td.appendChild(el('span','wfree','ว่าง'));
-      s.names.forEach(function(o){ per[di]++; var b=btn('wn'+(o.leave?' wlv':o.ok?' wok':''),o.n,function(){ confirmSheet(o); }); b.title=o.n+' · '+(o.st||'ยังไม่มีสถานะ'); td.appendChild(b); });
+      s.names.forEach(function(o){ per[di]++; var b=btn('wn'+(o.leave?' wlv':o.ok?' wok':''),o.n,function(){ confirmSheet(o,s); }); b.title=o.n+' · '+(o.st||'ยังไม่มีสถานะ'); td.appendChild(b); });
       tr.appendChild(td);
     });
     tb.appendChild(tr);
@@ -420,20 +421,52 @@ function weekView(d,a){
   a.appendChild(lg);
 }
 function fmtT(m){ return Math.floor(m/60)+'.'+('0'+m%60).slice(-2); }
-function confirmSheet(o){
+function confirmSheet(o,slot){
   var sh=sheet('สถานะนัด '+o.n);
   sh.appendChild(el('div','kick','CONFIRM'));
   sh.appendChild(el('h1',null,o.n));
+  if(slot) sh.appendChild(el('div','apday',slot.label));
   sh.appendChild(el('div','mut',o.known?'สถานะสัปดาห์นี้: '+(o.st||'ยังไม่ระบุ'):'ยังไม่มีชื่อนี้ในแท็บ ยืนยันนัด'));
-  if(!o.known){ var r0=el('div','btns'); r0.appendChild(btn('ghost','ปิด',closeSheet)); sh.appendChild(r0); return; }
-  ['ยืนยันแล้ว','ส่งแล้ว รอตอบ','ยังไม่ส่ง'].forEach(function(st){
+  if(o.known) ['ยืนยันแล้ว','ส่งแล้ว รอตอบ','ยังไม่ส่ง'].forEach(function(st){
     var b=btn('opt'+(o.st===st?' on':''),st,function(){
       b.disabled=true;
       google.script.run.withSuccessHandler(function(){ closeSheet(); toast(o.n+' · '+st); appt(); })
         .withFailureHandler(function(e){ b.disabled=false; fail(e); }).coachConfirm(TOKEN,o.n,st);
     }); sh.appendChild(b);
   });
-  var r=el('div','btns'); r.appendChild(btn('ghost','ปิด',closeSheet)); sh.appendChild(r);
+  if(slot){
+    var h=el('div','lbl','การลา · นัดนี้'); h.style.marginTop='16px'; sh.appendChild(h);
+    if(o.leave){
+      var cb=btn('ghost','ยกเลิกการลา (กลับมาเทรนตามนัด)',function(){
+        cb.disabled=true;
+        google.script.run.withSuccessHandler(function(){ closeSheet(); toast('ยกเลิกการลาของ '+o.n+' แล้ว'); appt(); })
+          .withFailureHandler(function(e){ cb.disabled=false; fail(e); }).coachCancelLeave(TOKEN,slot.ymd,slot.time,o.n);
+      }); cb.style.marginTop='8px'; sh.appendChild(cb);
+    } else {
+      var lb=btn('gbtn','บันทึกลาแทนลูกเทรน',function(){ coachLeaveSheet(o,slot); }); lb.style.marginTop='8px'; sh.appendChild(lb);
+    }
+  }
+  var r=el('div','btns'); r.style.marginTop='10px'; r.appendChild(btn('ghost','ปิด',closeSheet)); sh.appendChild(r);
+}
+function coachLeaveSheet(o,slot){
+  var sh=sheet('บันทึกลา '+o.n), pick=null, opts=[];
+  sh.appendChild(el('div','kick','LEAVE · COACH'));
+  sh.appendChild(el('h1',null,o.n)); sh.appendChild(el('div','apday',slot.label));
+  var today=(AP.days.filter(function(z){ return z.today; })[0]||{}).ymd||'';
+  var types=[['ลาล่วงหน้า','แจ้งก่อนวันนัด'],['ลากะทันหัน','แจ้งวันนัด'],['ไม่มา ไม่แจ้ง','ไม่มาและไม่ได้บอก'],['โค้ชยกเลิก','โค้ชเป็นฝ่ายยกเลิก']];
+  var def=slot.past?'ไม่มา ไม่แจ้ง':(slot.ymd>today?'ลาล่วงหน้า':'ลากะทันหัน');
+  types.forEach(function(t){
+    var b=btn('opt'+(t[0]===def?' on':''),t[0],function(){ pick=t[0]; opts.forEach(function(z){ z.classList.remove('on'); }); b.classList.add('on'); });
+    b.appendChild(el('span',null,t[1])); opts.push(b); sh.appendChild(b);
+  });
+  pick=def;
+  var lab=el('label','lbl','เหตุผล (ไม่บังคับ)'); var ta=el('textarea','field'); ta.rows=2; ta.placeholder='เช่น แจ้งทาง LINE ว่าติดงาน'; lab.appendChild(ta); lab.style.marginTop='12px'; sh.appendChild(lab);
+  var row=el('div','btns'); row.appendChild(btn('ghost','ย้อนกลับ',function(){ confirmSheet(o,slot); }));
+  var g=btn('gbtn','บันทึกลา',function(){
+    g.disabled=true;
+    google.script.run.withSuccessHandler(function(){ closeSheet(); toast('บันทึกลา '+o.n+' ('+pick+') แล้ว'); appt(); })
+      .withFailureHandler(function(e){ g.disabled=false; fail(e); }).coachLeave(TOKEN,slot.ymd,slot.time,o.n,pick,ta.value);
+  }); g.style.flex='1.4'; row.appendChild(g); sh.appendChild(row);
 }
 function decide(q,ok,b1,b2){
   b1.disabled=b2.disabled=true;
