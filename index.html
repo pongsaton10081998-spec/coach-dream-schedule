@@ -182,6 +182,13 @@ table.wk{border-collapse:separate;border-spacing:0;min-width:820px;width:100%;fo
 .li2{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:14px}
 .ck{width:20px;height:20px;border-radius:6px;background:var(--gold);color:#0B0B0B;font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
 
+.slotgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.sopt{margin-top:0;min-height:56px;font-family:Inter,sans-serif}
+.sopt span{font-family:Sarabun,sans-serif}
+.sopt.isfree span{color:var(--gold)}
+.wk td.addable{cursor:pointer}
+.wk td.addable:hover{background:#1d1a0f}
+
 .topbar{max-width:1180px;margin:0 auto;padding:14px 20px 0;display:flex;justify-content:flex-end}
 .refresh{height:40px;padding:0 14px;border-radius:999px;border:1px solid #333;background:transparent;color:var(--sub);font-weight:700}
 
@@ -380,8 +387,7 @@ function coachAppt(){
     var c=el('div','card apslot'+(s.past?' dim':''));
     c.appendChild(el('div','aptime2',s.time));
     var box=el('div','apnames');
-    if(s.free) box.appendChild(el('span','apn free','ว่าง'));
-    else if(!s.names.length) box.appendChild(el('span','apn none','—'));
+    if(!s.names.length){ var fb=btn('apn free',s.free?'ว่าง · + เพิ่มชื่อ':'+ เพิ่มชื่อ',function(){ addSheet(s); }); box.appendChild(fb); }
     s.names.forEach(function(o){ var t=btn('apn'+(o.leave?' leave':o.ok?' ok':''),o.n,function(){ confirmSheet(o,s); }); t.setAttribute('aria-label',o.n+' · '+(o.st||'ยังไม่มีสถานะ')); box.appendChild(t); });
     c.appendChild(box); a.appendChild(c);
   });
@@ -528,7 +534,7 @@ function weekView(d,a){
     var tr=el('tr'); tr.appendChild(el('td','tcol',s0.time));
     d.grid.forEach(function(g,di){
       var s=g.slots[si]||{names:[]}, td=el('td',(d.days[di].today?'today ':'')+(s.past?'past':''));
-      if(s.free) td.appendChild(el('span','wfree','ว่าง'));
+      if(!s.names.length){ if(s.free) td.appendChild(el('span','wfree','ว่าง')); if(!s.past){ td.classList.add('addable'); td.onclick=(function(ss){ return function(){ addSheet(ss); }; })(s); } }
       s.names.forEach(function(o){ per[di]++; var b=btn('wn'+(o.leave?' wlv':o.ok?' wok':''),o.n,function(){ confirmSheet(o,s); }); b.title=o.n+' · '+(o.st||'ยังไม่มีสถานะ'); td.appendChild(b); });
       tr.appendChild(td);
     });
@@ -568,11 +574,61 @@ function confirmSheet(o,slot){
     } else {
       var lb=btn('gbtn','บันทึกลาแทนลูกเทรน',function(){ coachLeaveSheet(o,slot); }); lb.style.marginTop='8px'; sh.appendChild(lb);
     }
+    var h2=el('div','lbl','แก้ตาราง · นัดนี้'); h2.style.marginTop='16px'; sh.appendChild(h2);
+    var er=el('div','btns'); er.style.marginTop='8px';
+    er.appendChild(btn('gbtn','ย้ายเวลา',function(){ moveCoachSheet(o,slot); }));
+    var rm=btn('ghost','เอาออกจากช่องนี้',function(){
+      if(rm.dataset.sure!=='1'){ rm.dataset.sure='1'; rm.textContent='แตะอีกครั้งเพื่อยืนยัน'; return; }
+      rm.disabled=true;
+      google.script.run.withSuccessHandler(function(){ closeSheet(); toast('เอา '+o.n+' ออกจาก '+slot.label+' แล้ว'); appt(); })
+        .withFailureHandler(function(e){ rm.disabled=false; fail(e); }).coachRemove(TOKEN,slot.ymd,slot.time,o.n);
+    }); er.appendChild(rm); sh.appendChild(er);
   }
   var pp=(AP.people||[]).filter(function(x){ return nk(x.n)===nk(o.n); })[0];
   var r=el('div','btns'); r.style.marginTop='10px';
   if(pp) r.appendChild(btn('ghost','ข้อความนัด / ลิงก์',function(){ msgSheet(pp); }));
   r.appendChild(btn('ghost','ปิด',closeSheet)); sh.appendChild(r);
+}
+function moveCoachSheet(o,slot){
+  var sh=sheet('ย้ายเวลา '+o.n), pick=null, opts=[];
+  sh.appendChild(el('div','kick','MOVE · COACH')); sh.appendChild(el('h1',null,o.n));
+  sh.appendChild(el('div','mut','จาก '+slot.label+' · เลือกเวลาใหม่ (ช่องที่มีคนอยู่แล้วจะกลายเป็นเทรนคู่)'));
+  AP.grid.forEach(function(g,di){
+    var day=AP.days[di], list=g.slots.filter(function(x){ return !x.past && !(x.ymd===slot.ymd&&x.time===slot.time); });
+    if(!list.length) return;
+    var h=el('div','lbl',day.dow+' '+day.dm); h.style.marginTop='12px'; sh.appendChild(h);
+    var grid=el('div','slotgrid');
+    list.forEach(function(x){
+      var taken=x.names.map(function(z){ return z.n; });
+      var b=btn('opt sopt'+(taken.length?'':' isfree'),x.time,function(){ pick=x; opts.forEach(function(z){ z.classList.remove('on'); }); b.classList.add('on'); go.textContent='ย้ายไป '+day.dow+' '+day.dm+' · '+x.time; });
+      b.appendChild(el('span',null,taken.length?taken.join(', '):(x.free?'ว่าง':'ว่าง (ช่องเปล่า)'))); opts.push(b); grid.appendChild(b);
+    });
+    sh.appendChild(grid);
+  });
+  var row=el('div','btns'); row.style.marginTop='14px'; row.appendChild(btn('ghost','ย้อนกลับ',function(){ confirmSheet(o,slot); }));
+  var go=btn('gbtn','เลือกเวลาใหม่',function(){
+    if(!pick){ toast('เลือกเวลาใหม่ก่อน'); return; } go.disabled=true;
+    google.script.run.withSuccessHandler(function(r){ closeSheet(); toast('ย้าย '+o.n+' ไป '+r.label+' แล้ว'); appt(); })
+      .withFailureHandler(function(e){ go.disabled=false; fail(e); }).coachMove(TOKEN,slot.ymd,slot.time,o.n,pick.ymd,pick.time);
+  }); go.style.flex='1.6'; go.style.fontSize='15px'; row.appendChild(go); sh.appendChild(row);
+}
+function addSheet(slot){
+  var sh=sheet('เพิ่มชื่อ '+slot.label), pick=null, opts=[];
+  sh.appendChild(el('div','kick','ADD · COACH')); sh.appendChild(el('h1',null,slot.label));
+  sh.appendChild(el('div','mut','เลือกลูกเทรนที่จะลงช่องนี้'));
+  var wrap=el('div','wrapchips'); wrap.style.marginTop='10px';
+  (AP.people||[]).slice().sort(function(a,b){ return a.n.localeCompare(b.n,'th'); }).forEach(function(p){
+    var c=btn('chip',p.n,function(){ pick=p.n; inp.value=''; opts.forEach(function(z){ z.classList.remove('on'); }); c.classList.add('on'); }); opts.push(c); wrap.appendChild(c);
+  });
+  sh.appendChild(wrap);
+  var lab=el('label','lbl','หรือพิมพ์ชื่อ (ลูกเทรนใหม่ให้เพิ่มในแท็บ ลูกเทรน ก่อน จะได้มีลิงก์)'); lab.style.marginTop='12px';
+  var inp=el('input','field'); inp.oninput=function(){ pick=null; opts.forEach(function(z){ z.classList.remove('on'); }); }; lab.appendChild(inp); sh.appendChild(lab);
+  var row=el('div','btns'); row.style.marginTop='14px'; row.appendChild(btn('ghost','ยกเลิก',closeSheet));
+  var g=btn('gbtn','ลงชื่อในช่องนี้',function(){
+    var n=pick||inp.value.trim(); if(!n){ toast('เลือกหรือพิมพ์ชื่อก่อน'); return; } g.disabled=true;
+    google.script.run.withSuccessHandler(function(){ closeSheet(); toast('ลง '+n+' ที่ '+slot.label+' แล้ว'); appt(); })
+      .withFailureHandler(function(e){ g.disabled=false; fail(e); }).coachAddToSlot(TOKEN,slot.ymd,slot.time,n);
+  }); g.style.flex='1.6'; row.appendChild(g); sh.appendChild(row);
 }
 function coachLeaveSheet(o,slot){
   var sh=sheet('บันทึกลา '+o.n), pick=null, opts=[];
