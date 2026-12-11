@@ -177,8 +177,14 @@ table.wk{border-collapse:separate;border-spacing:0;min-width:820px;width:100%;fo
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mut);align-items:center}
 .legend .wn{font-size:11px;padding:2px 8px;margin:0 4px 0 0}
 
+.prow{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;color:var(--txt);font:inherit;cursor:pointer}
+.msgbox{margin-top:12px;background:#0f0f0f;border:1px dashed #444;border-radius:12px;padding:12px;font-size:14px;line-height:1.6;white-space:pre-line;word-break:break-word;user-select:text;-webkit-user-select:text}
+.li2{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:14px}
+.ck{width:20px;height:20px;border-radius:6px;background:var(--gold);color:#0B0B0B;font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
+
 .topbar{max-width:1180px;margin:0 auto;padding:14px 20px 0;display:flex;justify-content:flex-end}
 .refresh{height:40px;padding:0 14px;border-radius:999px;border:1px solid #333;background:transparent;color:var(--sub);font-weight:700}
+
 </style>
 </head>
 <body>
@@ -347,12 +353,12 @@ function coachAppt(){
   var d=AP, a=app();
   if(!APDAY || !d.days.some(function(z){ return z.ymd===APDAY; })){ var t=d.days.filter(function(z){ return z.today; })[0]; APDAY=(t||d.days[0]||{}).ymd; }
   var wk=APVIEW==='week'; a.classList.toggle('wide',wk);
+  if(APVIEW==='people'){ peopleView(d,a); return; }
   a.appendChild(el('div','kick','COACH · SCHEDULE'));
   a.appendChild(el('h1',null,'สัปดาห์ '+weekLabel(d)));
   a.appendChild(el('div','mut','นัดทั้งหมด '+d.total+' คิว · ว่าง '+d.free+' คิว'));
-  var sg=el('div','seg vw');
-  [['day','รายวัน'],['week','ทั้งสัปดาห์']].forEach(function(v){ sg.appendChild(btn(APVIEW===v[0]?'on':'',v[1],function(){ APVIEW=v[0]; try{localStorage.setItem('cds_view',v[0]);}catch(e){} window.scrollTo(0,0); coachAppt(); })); });
-  a.appendChild(sg);
+  coachTabs(a);
+  newWeekCard(d,a);
   if(d.pending.length){
     a.appendChild(el('h2',null,'คำขอเลื่อนนัด · '+d.pending.length));
     d.pending.forEach(function(q){
@@ -380,6 +386,123 @@ function coachAppt(){
     c.appendChild(box); a.appendChild(c);
   });
   a.appendChild(el('div','mut','แตะชื่อเพื่อยืนยันนัด · ขอบทอง = ยืนยันแล้ว · ขีดทับ = ลา · เส้นประ = ว่าง'));
+}
+function coachTabs(a){
+  var sg=el('div','seg vw'); sg.style.gridTemplateColumns='repeat(3,minmax(0,1fr))'; sg.style.maxWidth='460px';
+  [['day','รายวัน'],['week','ทั้งสัปดาห์'],['people','ลูกเทรน']].forEach(function(v){ sg.appendChild(btn(APVIEW===v[0]?'on':'',v[1],function(){ APVIEW=v[0]; try{localStorage.setItem('cds_view',v[0]);}catch(e){} window.scrollTo(0,0); coachAppt(); })); });
+  a.appendChild(sg);
+}
+function nk(s){ return String(s||'').replace(/^คุณ\s*/,'').replace(/\s+/g,'').toLowerCase(); }
+function copyText(t){
+  if(navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+  return new Promise(function(res,rej){ var ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); var ok=false; try{ ok=document.execCommand('copy'); }catch(e){} ta.remove(); ok?res():rej(new Error('ก๊อปไม่ได้ กดค้างที่ข้อความเพื่อก๊อปเอง')); });
+}
+// ── ข้อ 1: เริ่มสัปดาห์ใหม่ ──
+function newWeekCard(d,a){
+  var last=d.days[d.days.length-1], t=d.days.filter(function(z){ return z.today; })[0];
+  var late=!t || ['ศ.','ส.','อา.'].indexOf(t.dow)>=0;   // ศุกร์–อาทิตย์ หรือเลยสัปดาห์ไปแล้ว
+  if(!late) return;
+  var c=el('div','card hi row');
+  var l=el('div'); l.appendChild(el('div','apday',t?'เตรียมสัปดาห์ถัดไป':'ตารางนี้เป็นสัปดาห์ที่ผ่านมาแล้ว'));
+  l.appendChild(el('div','mut','ก๊อปตารางนี้ไปเป็นสัปดาห์ใหม่ในปุ่มเดียว')); c.appendChild(l);
+  var b=btn('gbtn','เริ่ม',function(){ newWeekSheet(); }); b.style.width='auto'; b.style.padding='0 22px'; b.style.flex='none'; c.appendChild(b);
+  a.appendChild(c);
+}
+function newWeekSheet(){
+  var sh=sheet('เริ่มสัปดาห์ใหม่'); sh.appendChild(el('div','kick','COACH · NEW WEEK')); sh.appendChild(el('div','center','กำลังตรวจตาราง…'));
+  google.script.run.withSuccessHandler(function(p){
+    sh.textContent='';
+    sh.appendChild(el('div','kick','COACH · NEW WEEK'));
+    sh.appendChild(el('h1',null,'เตรียมสัปดาห์ '+p.next));
+    sh.appendChild(el('div','mut','ก๊อปจากสัปดาห์ '+p.cur+' · '+p.total+' คิว'));
+    var c=el('div','card'); c.style.marginTop='10px';
+    ['เลื่อนวันที่ไป 7 วัน · ชื่อนัดทุกช่องอยู่ที่เดิม','คนที่ลาสัปดาห์นี้ กลับมาตามนัดเดิม','ล้างสถานะยืนยันนัดทุกคน','ปิดคำขอเลื่อนนัดที่ค้าง'+(p.pending?' ('+p.pending+')':''),'สำรองตารางเดิมไว้ในแท็บ "ประวัติตาราง"'].forEach(function(x){
+      var r=el('div','li2'); r.appendChild(el('span','ck','✓')); r.appendChild(el('span',null,x)); c.appendChild(r); });
+    sh.appendChild(c);
+    if(p.moved.length||p.unknown.length){
+      var h=el('h2',null,'ควรเช็กก่อน'); h.style.marginTop='14px'; sh.appendChild(h);
+      p.moved.forEach(function(m){ var w=el('div','warn'); w.textContent='สัปดาห์นี้ย้าย '+m.name+' จาก '+m.from+' ไป '+m.to+' · ถ้าเป็นการย้ายครั้งเดียว ให้ย้ายกลับในชีตหลังกดเริ่ม'; sh.appendChild(w); });
+      if(p.unknown.length){ var w2=el('div','warn'); w2.textContent='ชื่อในตารางที่ไม่ตรงกับรายชื่อลูกเทรน: '+p.unknown.join(', ')+' · คนเหล่านี้จะไม่เห็นนัดในแอป'; sh.appendChild(w2); }
+    }
+    var row=el('div','btns'); row.style.marginTop='14px'; row.appendChild(btn('ghost','ยกเลิก',closeSheet));
+    var g=btn('gbtn','เริ่มสัปดาห์ '+p.next,function(){
+      g.disabled=true; g.textContent='กำลังก๊อป…';
+      google.script.run.withSuccessHandler(function(r){ closeSheet(); toast('เริ่มสัปดาห์ '+r.next+' แล้ว · ส่งข้อความนัดได้ที่แท็บ ลูกเทรน'); APVIEW='people'; appt(); })
+        .withFailureHandler(function(e){ g.disabled=false; g.textContent='เริ่มสัปดาห์ '+p.next; fail(e); }).coachNewWeek(TOKEN);
+    }); g.style.flex='1.6'; g.style.fontSize='15px'; row.appendChild(g); sh.appendChild(row);
+  }).withFailureHandler(function(e){ closeSheet(); fail(e); }).coachWeekPreview(TOKEN);
+}
+// ── ข้อ 2: ลูกเทรน + ข้อความนัด ──
+function mySlots(p){
+  var out=[];
+  AP.grid.forEach(function(g,di){ g.slots.forEach(function(s){
+    s.names.forEach(function(o){ if(nk(o.n)===nk(p.n)) out.push({day:AP.days[di],time:s.time,leave:o.leave}); });
+  }); });
+  return out;
+}
+function peopleView(d,a){
+  a.appendChild(el('div','kick','COACH · CLIENTS'));
+  a.appendChild(el('h1',null,'ลูกเทรน · สัปดาห์ '+weekLabel(d)));
+  var people=d.people||[], sent=people.filter(function(p){ return p.st==='ยืนยันแล้ว'; }).length;
+  a.appendChild(el('div','mut','ยืนยันแล้ว '+sent+'/'+people.length+' คน · แตะชื่อเพื่อก๊อปข้อความนัด'));
+  coachTabs(a); newWeekCard(d,a);
+  var order={'':0,'ยังไม่ส่ง':0,'ขอเลื่อน':1,'ส่งแล้ว รอตอบ':2,'ยืนยันแล้ว':3};
+  people.slice().sort(function(x,y){ return (order[x.st]||0)-(order[y.st]||0); }).forEach(function(p){
+    var n=mySlots(p).filter(function(x){ return !x.leave; }).length;
+    var c=btn('card prow',null,function(){ msgSheet(p); });
+    var l=el('div'); l.appendChild(el('div','apday',p.n)); l.appendChild(el('div','mut',n?n+' คิวสัปดาห์นี้':'ไม่มีนัดสัปดาห์นี้'));
+    c.appendChild(l); c.appendChild(el('span','aptag'+(p.st==='ยืนยันแล้ว'?' on':''),p.st||'ยังไม่ส่ง'));
+    a.appendChild(c);
+  });
+  var ad=el('div','card'); ad.appendChild(el('div','apday','เพิ่มลูกเทรนใหม่'));
+  ad.appendChild(el('div','mut','สะกดให้ตรงกับชื่อที่ลงในตาราง ระบบสร้างลิงก์ให้ทันที'));
+  var r=el('div','btns'); r.style.marginTop='10px'; var inp=el('input','field'); inp.placeholder='ชื่อเล่น เช่น ฝน'; inp.style.marginTop='0'; r.appendChild(inp);
+  var g=btn('gbtn','เพิ่ม',function(){
+    if(!inp.value.trim()){ toast('ใส่ชื่อก่อน'); return; } g.disabled=true;
+    google.script.run.withSuccessHandler(function(x){ toast('เพิ่ม '+x.n+' แล้ว'); AP.people=(AP.people||[]).concat([{n:x.n,st:'',link:x.link}]); msgSheet(AP.people[AP.people.length-1]); g.disabled=false; inp.value=''; })
+      .withFailureHandler(function(e){ g.disabled=false; fail(e); }).coachAddClient(TOKEN,inp.value);
+  }); g.style.flex='none'; g.style.width='96px'; r.appendChild(g); ad.appendChild(r); a.appendChild(ad);
+}
+function buildMsg(p,kind){
+  var sl=mySlots(p).filter(function(x){ return !x.leave; }), link=p.link||'(ยังไม่มีลิงก์)';
+  if(kind==='week'){
+    if(!sl.length) return 'สัปดาห์ '+weekLabel(AP)+' ยังไม่มีนัดเทรนในตาราง\nสะดวกวันไหน แจ้งโค้ชได้เลยครับ 🙏';
+    return 'นัดเทรนสัปดาห์ '+weekLabel(AP)+'\n'+sl.map(function(x){ return '• '+x.day.dow+' '+x.day.dm+' · '+x.time+' น.'; }).join('\n')+
+      '\nดูตาราง: '+link;
+  }
+  var ti=-1; AP.days.forEach(function(z,i){ if(z.today) ti=i; }); var tm=AP.days[ti+1];
+  if(ti<0||!tm) return '';
+  var ts=sl.filter(function(x){ return x.day.ymd===tm.ymd; });
+  if(!ts.length) return '';
+  return 'พรุ่งนี้ ('+tm.dow+' '+tm.dm+') คุณ'+p.n+' มีนัดเทรน '+ts.map(function(x){ return x.time; }).join(', ')+' น. นะครับ 💪\nดูตาราง: '+link;
+}
+function msgSheet(p,kind){
+  kind=kind||'week';
+  var sh=sheet('ข้อความนัด '+p.n);
+  sh.appendChild(el('div','kick','MESSAGE')); sh.appendChild(el('h1',null,p.n));
+  sh.appendChild(el('div','mut','สถานะ: '+(p.st||'ยังไม่ส่ง')));
+  var sg=el('div','seg'); sg.style.marginTop='10px';
+  [['week','แจ้งนัดสัปดาห์'],['tmr','เตือนพรุ่งนี้']].forEach(function(v){ sg.appendChild(btn(kind===v[0]?'on':'',v[1],function(){ msgSheet(p,v[0]); })); });
+  sh.appendChild(sg);
+  if(!p.link){
+    var w=el('div','warn','ลูกเทรนคนนี้ยังไม่มีลิงก์ส่วนตัว'); sh.appendChild(w);
+    var mk=btn('gbtn','สร้างลิงก์ให้ '+p.n,function(){ mk.disabled=true;
+      google.script.run.withSuccessHandler(function(r){ p.link=r.link; msgSheet(p,kind); }).withFailureHandler(function(e){ mk.disabled=false; fail(e); }).coachEnsureLink(TOKEN,p.n); });
+    mk.style.marginTop='10px'; sh.appendChild(mk);
+  }
+  var txt=buildMsg(p,kind);
+  var box=el('div','msgbox',txt||'พรุ่งนี้คุณ'+p.n+' ไม่มีนัด (หรือแจ้งลาไว้แล้ว)'); sh.appendChild(box);
+  if(txt){
+    var cp=btn('gbtn','ก๊อปข้อความ',function(){
+      copyText(txt).then(function(){ toast('ก๊อปแล้ว ไปวางใน LINE ได้เลย'); cp.textContent='ก๊อปแล้ว ✓'; if(kind==='week'&&p.st!=='ยืนยันแล้ว'&&p.st!=='ส่งแล้ว รอตอบ') st.style.display='flex'; }).catch(fail);
+    }); cp.style.marginTop='12px'; sh.appendChild(cp);
+    var st=btn('ghost','ตั้งสถานะเป็น "ส่งแล้ว รอตอบ"',function(){ st.disabled=true;
+      google.script.run.withSuccessHandler(function(){ p.st='ส่งแล้ว รอตอบ'; closeSheet(); toast(p.n+' · ส่งแล้ว รอตอบ'); appt(); }).withFailureHandler(function(e){ st.disabled=false; fail(e); }).coachConfirm(TOKEN,p.n,'ส่งแล้ว รอตอบ'); });
+    st.style.display='none'; st.style.marginTop='8px'; sh.appendChild(st);
+  }
+  var r=el('div','btns'); r.style.marginTop='8px';
+  if(p.link){ var cl=btn('ghost','ก๊อปลิงก์อย่างเดียว',function(){ copyText(p.link).then(function(){ toast('ก๊อปลิงก์ของ '+p.n+' แล้ว'); }).catch(fail); }); r.appendChild(cl); }
+  r.appendChild(btn('ghost','ปิด',closeSheet)); sh.appendChild(r);
 }
 function tParse(t){ var m=String(t).match(/^(\d{1,2})[.:](\d{2})\s*-\s*(\d{1,2})[.:](\d{2})/); return m?{s:+m[1]*60+ +m[2], e:+m[3]*60+ +m[4]}:null; }
 function weekView(d,a){
@@ -446,7 +569,10 @@ function confirmSheet(o,slot){
       var lb=btn('gbtn','บันทึกลาแทนลูกเทรน',function(){ coachLeaveSheet(o,slot); }); lb.style.marginTop='8px'; sh.appendChild(lb);
     }
   }
-  var r=el('div','btns'); r.style.marginTop='10px'; r.appendChild(btn('ghost','ปิด',closeSheet)); sh.appendChild(r);
+  var pp=(AP.people||[]).filter(function(x){ return nk(x.n)===nk(o.n); })[0];
+  var r=el('div','btns'); r.style.marginTop='10px';
+  if(pp) r.appendChild(btn('ghost','ข้อความนัด / ลิงก์',function(){ msgSheet(pp); }));
+  r.appendChild(btn('ghost','ปิด',closeSheet)); sh.appendChild(r);
 }
 function coachLeaveSheet(o,slot){
   var sh=sheet('บันทึกลา '+o.n), pick=null, opts=[];
