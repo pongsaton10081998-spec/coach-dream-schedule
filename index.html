@@ -189,6 +189,7 @@ table.wk{border-collapse:separate;border-spacing:0;min-width:820px;width:100%;fo
 .wk td.addable{cursor:pointer}
 .wk td.addable:hover{background:#1d1a0f}
 
+.freebtn{max-width:460px;height:44px;font-size:14px;border-style:dashed;border-color:#5c4d17;color:var(--gold)}
 .topbar{max-width:1180px;margin:0 auto;padding:14px 20px 0;display:flex;justify-content:flex-end}
 .refresh{height:40px;padding:0 14px;border-radius:999px;border:1px solid #333;background:transparent;color:var(--sub);font-weight:700}
 
@@ -397,6 +398,40 @@ function coachTabs(a){
   var sg=el('div','seg vw'); sg.style.gridTemplateColumns='repeat(3,minmax(0,1fr))'; sg.style.maxWidth='460px';
   [['day','รายวัน'],['week','ทั้งสัปดาห์'],['people','ลูกเทรน']].forEach(function(v){ sg.appendChild(btn(APVIEW===v[0]?'on':'',v[1],function(){ APVIEW=v[0]; try{localStorage.setItem('cds_view',v[0]);}catch(e){} window.scrollTo(0,0); coachAppt(); })); });
   a.appendChild(sg);
+  var nf=freeSlots('all').length;
+  var fb=btn('ghost freebtn','ก๊อปคิวว่างส่ง LINE · '+nf+' คิว',function(){ freeSheet('all'); }); a.appendChild(fb);
+}
+function freeSlots(part){
+  var out=[];
+  AP.grid.forEach(function(g,di){ g.slots.forEach(function(x){
+    if(!x.free||x.past) return;
+    var h=parseInt(x.time,10);
+    if(part==='am'&&h>=12) return; if(part==='pm'&&h<12) return;
+    out.push({day:AP.days[di],time:x.time});
+  }); });
+  return out;
+}
+function freeText(part){
+  var fs=freeSlots(part); if(!fs.length) return '';
+  var by=[], cur=null;
+  fs.forEach(function(x){ if(!cur||cur.d!==x.day){ cur={d:x.day,t:[]}; by.push(cur); } cur.t.push(x.time); });
+  return 'คิวว่างสัปดาห์ '+weekLabel(AP)+(part==='am'?' (ช่วงเช้า)':part==='pm'?' (ช่วงเย็น)':'')+'\n'+
+    by.map(function(b){ return '• '+b.d.dow+' '+b.d.dm+' : '+b.t.join(', '); }).join('\n')+
+    '\nสนใจคิวไหน ทักมาได้เลยครับ';
+}
+function freeSheet(part){
+  var sh=sheet('คิวว่าง');
+  sh.appendChild(el('div','kick','FREE SLOTS')); sh.appendChild(el('h1',null,'คิวว่าง · สัปดาห์ '+weekLabel(AP)));
+  sh.appendChild(el('div','mut','เฉพาะช่องที่เขียนว่า "ว่าง" และยังไม่ถึงเวลา'));
+  var sg=el('div','seg'); sg.style.gridTemplateColumns='repeat(3,minmax(0,1fr))'; sg.style.marginTop='10px';
+  [['all','ทั้งหมด'],['am','ช่วงเช้า'],['pm','ช่วงเย็น']].forEach(function(v){ sg.appendChild(btn(part===v[0]?'on':'',v[1]+' · '+freeSlots(v[0]).length,function(){ freeSheet(v[0]); })); });
+  sh.appendChild(sg);
+  var txt=freeText(part);
+  sh.appendChild(el('div','msgbox',txt||'ไม่มีคิวว่างในช่วงนี้แล้ว'));
+  var r=el('div','btns'); r.style.marginTop='12px';
+  r.appendChild(btn('ghost','ปิด',closeSheet));
+  if(txt){ var cp=btn('gbtn','ก๊อปข้อความ',function(){ copyText(txt).then(function(){ cp.textContent='ก๊อปแล้ว ✓'; toast('ก๊อปแล้ว ไปวางใน LINE ได้เลย'); }).catch(fail); }); cp.style.flex='1.6'; r.appendChild(cp); }
+  sh.appendChild(r);
 }
 function nk(s){ return String(s||'').replace(/^คุณ\s*/,'').replace(/\s+/g,'').toLowerCase(); }
 function copyText(t){
