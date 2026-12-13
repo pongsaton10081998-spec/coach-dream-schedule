@@ -196,7 +196,7 @@ table.wk{border-collapse:separate;border-spacing:0;min-width:820px;width:100%;fo
 
 
 /* ═══ ธีม Glass × Coach Dream (กระจก + ดำทอง) (ไล่สีฟ้า-ม่วง + กระจกฝ้า) ═══ */
-:root{--bg:#8E9BB8;--card:rgba(255,255,255,.38);--line:rgba(255,255,255,.55);--gold:#B8901A;--txt:#15182B;--mut:#4E5570;--sub:#2C3149;--soft:rgba(255,255,255,.85);--ink:#0E0F14;--teal:#1C8FA8}
+:root{--bg:#8E9BB8;--card:rgba(255,255,255,.52);--line:rgba(255,255,255,.55);--gold:#B8901A;--txt:#15182B;--mut:#4E5570;--sub:#2C3149;--soft:rgba(255,255,255,.85);--ink:#0E0F14;--teal:#1C8FA8}
 html{background:#262A3A}
 body{font-family:Inter,Sarabun,sans-serif;color:var(--txt);background:
  radial-gradient(90% 55% at 0% 100%,rgba(212,175,55,.38),transparent 60%),
@@ -275,6 +275,42 @@ h2{color:#fff}
 .pill{background:#0E0F14;color:#E7C65A}
 .gbtn{background:#0E0F14;color:#fff;box-shadow:inset 0 0 0 1px rgba(231,198,90,.35)}
 .seg button.on{background:#fff;color:#0E0F14;box-shadow:inset 0 -2px 0 #D4AF37}
+
+.wrap>.mut,.bar .mut{text-shadow:0 1px 6px rgba(10,12,30,.35)}
+.mut{color:#3E4560}
+.stats .v small,.stats .v span{color:var(--mut)!important}
+
+/* ═══ อ่านง่ายขึ้น v3: พื้นหลังเข้มทั้งจอ + การ์ดขาวขุ่น ═══ */
+:root{--card:rgba(255,255,255,.86);--mut:#4A5068;--sub:#2C3149}
+body{background:
+ radial-gradient(90% 55% at 0% 100%,rgba(212,175,55,.30),transparent 60%),
+ radial-gradient(70% 45% at 100% 0%,rgba(212,175,55,.20),transparent 60%),
+ linear-gradient(170deg,#0F1015 0%,#1F2332 45%,#3A4260 100%) fixed}
+html{background:#1F2332}
+/* ตัวหนังสือที่อยู่บนพื้นหลังโดยตรง → ขาว */
+.mut,.lbl,.guide,.coachtip,.legend{color:rgba(255,255,255,.78)}
+h1,h2,.big,.count{color:#fff}
+.tbl,.tbl td{color:#F1F2F6}.tbl th{color:#E7C65A}.tbl td,.tbl th{border-color:rgba(255,255,255,.14)}
+/* ตัวหนังสือในการ์ด / หน้าต่าง → เข้ม */
+.card .mut,.tile .mut,.ex .mut,.stats .mut,.stats .d,.note-card .mut,.sheet .mut,.apslot .mut,.sumrow .k,.prevbox .mut,.lib .mut,
+.card .lbl,.sheet .lbl,.card .guide,.card .coachtip,.sheet .guide{color:#4A5068}
+.card h1,.card h2,.card .big,.sheet h1,.sheet h2,.sheet .big,.tile,.ex,.stats .v,.card .tbl,.card .tbl td{color:#15182B}
+.card .tbl th{color:#B8901A}.card .tbl td,.card .tbl th{border-color:#E3E6EF}
+.stats .v small,.stats .v span{color:#4A5068!important}
+.card,.tile,.ex,.stats>div,.note-card,.lib,.prevbox,.apslot,.sumrow>div{background:var(--card);border-color:rgba(255,255,255,.9)}
+.card.hi{background:#fff}
+/* ปุ่มเลือกบนพื้นหลัง */
+.seg{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.22)}
+.seg button{color:rgba(255,255,255,.88)}
+.seg button.on{background:#fff;color:#111}
+.chip,.sc,.tag{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:#fff}
+.chip.on,.sc.on,.tag.on{background:#fff;border-color:#fff;color:#111}
+.card .chip,.card .tag{background:#EEF0F5;border-color:#E3E6EF;color:#2C3149}
+.card .chip.on,.card .tag.on{background:#0E0F14;border-color:#0E0F14;color:#fff}
+.refresh{color:#fff}
+.freebtn{background:rgba(231,198,90,.08);border-color:rgba(231,198,90,.55);color:#E7C65A}
+.wbusy{background:#EEF0F5;color:#4A5068}
+.wfree{color:#8A90A3}
 </style>
 </head>
 <body>
