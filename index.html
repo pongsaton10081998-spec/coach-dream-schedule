@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0B0B0B">
+<meta name="theme-color" content="#101116">
 <title>ตารางนัดเทรน · Coach Dream</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -194,6 +194,87 @@ table.wk{border-collapse:separate;border-spacing:0;min-width:820px;width:100%;fo
 .topbar{max-width:1180px;margin:0 auto;padding:14px 20px 0;display:flex;justify-content:flex-end}
 .refresh{height:40px;padding:0 14px;border-radius:999px;border:1px solid #333;background:transparent;color:var(--sub);font-weight:700}
 
+
+/* ═══ ธีม Glass × Coach Dream (กระจก + ดำทอง) (ไล่สีฟ้า-ม่วง + กระจกฝ้า) ═══ */
+:root{--bg:#8E9BB8;--card:rgba(255,255,255,.38);--line:rgba(255,255,255,.55);--gold:#B8901A;--txt:#15182B;--mut:#4E5570;--sub:#2C3149;--soft:rgba(255,255,255,.85);--ink:#0E0F14;--teal:#1C8FA8}
+html{background:#262A3A}
+body{font-family:Inter,Sarabun,sans-serif;color:var(--txt);background:
+ radial-gradient(90% 55% at 0% 100%,rgba(212,175,55,.38),transparent 60%),
+ radial-gradient(70% 45% at 100% 0%,rgba(212,175,55,.22),transparent 60%),
+ radial-gradient(80% 60% at 70% 85%,rgba(226,230,238,.85),transparent 65%),
+ linear-gradient(165deg,#101116 0%,#262A3A 30%,#6E7891 62%,#C4CAD6 100%) fixed;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.22;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.wrap,.topbar{position:relative;z-index:1}
+.kick{color:rgba(255,255,255,.85);letter-spacing:2px;font-weight:600}
+h1{color:#fff;font-weight:600;letter-spacing:-.4px;text-shadow:0 1px 12px rgba(20,24,60,.25)}
+h1+.mut,.wrap>.mut{color:rgba(255,255,255,.85)}
+h2{color:#fff}
+.lbl{color:var(--sub)}
+.card,.sumrow>div,.wkwrap{background:var(--card);border:1px solid var(--line);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border-radius:20px;box-shadow:0 8px 30px rgba(20,24,60,.12)}
+.card.hi{background:rgba(255,255,255,.88);border:1px solid #fff}
+.mut{color:var(--mut)}
+.pill{background:var(--ink);color:#fff}
+.aptag{background:rgba(255,255,255,.6);border-color:transparent;color:var(--sub)}
+.aptag.on{background:rgba(184,144,26,.12);color:var(--gold);border-color:transparent}
+.gbtn{background:var(--ink);color:#fff;border-radius:999px;font-weight:600}
+.ghost{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.7);color:var(--txt);border-radius:999px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.seg{background:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.5);border-radius:999px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.seg button{color:#fff;border-radius:999px;font-weight:600}
+.seg button.on{background:#fff;color:var(--txt)}
+.chip{background:rgba(255,255,255,.35);border-color:rgba(255,255,255,.6);color:var(--txt)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.refresh{background:rgba(255,255,255,.35);border-color:rgba(255,255,255,.6);color:#fff}
+.freebtn{background:rgba(255,255,255,.22);border:1px dashed rgba(255,255,255,.75);color:#fff}
+.apslot{background:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.6);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.aptime,.aptime2{color:var(--txt)}
+.apday{color:var(--txt)}
+.apn{background:#fff;border-color:#fff;color:var(--txt);font-weight:600;box-shadow:0 2px 8px rgba(20,24,60,.08)}
+.apn.ok{border-color:var(--gold);color:var(--gold)}
+.apn.leave{color:var(--teal);border:1px dashed var(--teal);background:rgba(255,255,255,.5)}
+.apn.free,.apn.plus{background:rgba(255,255,255,.18);border:1px dashed rgba(255,255,255,.8);color:#fff;box-shadow:none}
+.sumrow .v{color:var(--txt)}.sumrow .k{color:var(--mut)}
+.sumrow>div:first-child{background:rgba(255,255,255,.88)}
+.wk th,.wk td{border-bottom-color:rgba(255,255,255,.45);border-right-color:rgba(255,255,255,.3)}
+.wk thead th{background:rgba(255,255,255,.55);color:var(--txt)}
+.wk thead th small{color:var(--mut)}
+.wk thead th.today{background:var(--ink);color:#fff}
+.wk thead th.today small{color:#B9BED6}
+.wk .tcol{background:rgba(236,240,247,.92);color:var(--txt)}
+.wk thead .tcol{background:rgba(236,240,247,.95);color:var(--sub)}
+.wk td.today{background:rgba(255,255,255,.35)}
+.wn{background:#fff;border-color:#fff;color:var(--txt);box-shadow:0 2px 6px rgba(20,24,60,.08)}
+.wn.wok{border-color:var(--gold);color:var(--gold);background:#fff}
+.wn.wlv{color:var(--teal);border:1px dashed var(--teal);background:rgba(255,255,255,.5)}
+.wn.wplus{background:transparent;border:1px dashed rgba(20,24,60,.35);color:var(--sub);box-shadow:none}
+.wfree{color:rgba(21,24,43,.45)}
+.wbusy{background:rgba(255,255,255,.55);color:var(--mut)}
+.wk tr.brk td{background:rgba(255,255,255,.18);color:var(--sub)}
+.wk tfoot td{background:rgba(255,255,255,.5);color:var(--gold)}
+.wk td.addable:hover{background:rgba(255,255,255,.3)}
+.legend{color:rgba(255,255,255,.9)}
+.sheetbg{background:rgba(25,28,60,.35);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.sheet{background:rgba(244,246,251,.92);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-top:1px solid #fff;color:var(--txt)}
+.sheet h1{color:var(--txt);text-shadow:none}.sheet .kick{color:var(--gold)}.sheet h2{color:var(--txt)}
+.sheet .seg{background:rgba(21,24,43,.06);border-color:transparent}.sheet .seg button{color:var(--sub)}.sheet .seg button.on{background:var(--ink);color:#fff}
+.sheet .ghost{background:#fff;border-color:#DDE1EC}
+.opt{background:#fff;border-color:#E3E6EF;color:var(--txt)}
+.opt.on{border-color:var(--gold);background:rgba(184,144,26,.06)}
+.sopt.isfree span{color:var(--gold)}
+.field{background:#fff;border-color:#DDE1EC;color:var(--txt)}
+.msgbox{background:#fff;border:1px solid #E3E6EF;color:var(--txt)}
+.ck{background:var(--gold);color:#fff}
+.warn{background:#FFF1F0;border-color:#F3C4BE;color:#8A2C1E}
+.toast{background:var(--ink);color:#fff}
+.prow{color:var(--txt)}
+.wrap .mut{color:rgba(255,255,255,.88)}
+.card .mut,.sheet .mut,.apslot .mut,.sumrow .mut{color:var(--mut)}
+.legend{color:var(--sub)}
+
+.kick{color:#E7C65A}
+.card .kick,.sheet .kick{color:#B8901A}
+.pill{background:#0E0F14;color:#E7C65A}
+.gbtn{background:#0E0F14;color:#fff;box-shadow:inset 0 0 0 1px rgba(231,198,90,.35)}
+.seg button.on{background:#fff;color:#0E0F14;box-shadow:inset 0 -2px 0 #D4AF37}
 </style>
 </head>
 <body>
