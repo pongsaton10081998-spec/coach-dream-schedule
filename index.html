@@ -321,6 +321,41 @@ h1,h2,.big,.count{color:#fff}
 .tbox{background:#fff;color:#15182B}.tbox .mut{color:#4A5068!important}
 .nav,.foot{background:rgba(244,246,251,.92)}
 .nb{color:#4A5068}.nb.on{color:#0E0F14}
+
+/* ═══ v5: ตัวหนังสือบนพื้นเข้มต้องสว่าง ═══ */
+.steps li{color:#F1F2F6}
+.steps span.n{background:#0E0F14;color:#E7C65A;border:2px solid #E7C65A}
+.card .steps li,.sheet .steps li{color:#15182B}
+.video{background:rgba(10,11,15,.75);border:1px solid rgba(255,255,255,.10)}
+.video .mut,.video div{color:rgba(255,255,255,.72)}
+.play{background:rgba(255,255,255,.9);color:#0E0F14}
+.play svg{fill:#0E0F14;stroke:#0E0F14}
+.bar{background:rgba(14,15,19,.62);border-bottom:1px solid rgba(255,255,255,.10)}
+.bar h1,.bar .count{color:#fff}
+.back{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff}
+.intag{background:rgba(231,198,90,.16);color:#E7C65A}
+.wrap>.err,.err{color:#FFB4A8}
+.ghost{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}
+.card .ghost,.sheet .ghost,.apslot .ghost{background:#fff;border-color:#DDE1EC;color:#15182B}
+
+/* v5b: ทองบนพื้นขาวให้เข้มขึ้น */
+.card .intag,.lib .intag,.ex .intag{color:#7A5C0C;background:rgba(184,144,26,.16)}
+.card .opill,.ex .opill{color:#7A5C0C;background:rgba(184,144,26,.14);border-color:rgba(184,144,26,.35)}
+.card .kick,.sheet .kick{color:#8A6A10}
+.thumb{background:#0E0F14}
+
+/* v6: ผลตรวจคอนทราสต์ */
+.apn.ok,.wn.wok{color:#5E460A;border-color:#B8901A;background:#FBF6E8}
+.apn.leave,.wn.wlv{color:#0B5C6E;border-color:#0B5C6E;background:#EEF6F8}
+.apn.free,.apn.plus{color:#5E460A;border:1px dashed #B8901A;background:rgba(184,144,26,.08)}
+.aptag.on{color:#5E460A;background:rgba(184,144,26,.16);border-color:rgba(184,144,26,.45)}
+.wfree{color:#5A6075}
+.wk tfoot td{color:#5E460A}
+.card .kick,.sheet .kick{color:#6A4F08}
+.center{color:rgba(255,255,255,.85)}
+.legend{color:rgba(255,255,255,.85)}
+.legend .wn{box-shadow:none}
+.legend .wfree{color:rgba(255,255,255,.8)}
 </style>
 </head>
 <body>
@@ -499,7 +534,7 @@ function coachAppt(){
     a.appendChild(el('h2',null,'คำขอเลื่อนนัด · '+d.pending.length));
     d.pending.forEach(function(q){
       var c=el('div','card hi'); c.appendChild(el('div','apday',q.name));
-      c.appendChild(el('div',null,'จาก '+q.from)); var to=el('div',null,'ไป '+q.to); to.style.color='var(--gold)'; to.style.fontWeight='700'; c.appendChild(to);
+      c.appendChild(el('div',null,'จาก '+q.from)); var to=el('div',null,'ไป '+q.to); to.style.color='#7A5C0C'; to.style.fontWeight='700'; c.appendChild(to);
       if(q.reason) c.appendChild(el('div','mut','เหตุผล: '+q.reason));
       var r=el('div','btns');
       var no=btn('ghost','ไม่อนุมัติ',function(){ decide(q,false,no,ok); });
