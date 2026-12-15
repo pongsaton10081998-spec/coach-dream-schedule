@@ -496,9 +496,20 @@ function leaveSheet(x){
   var row=el('div','btns'); row.appendChild(btn('ghost','ยกเลิก',closeSheet));
   var g=btn('gbtn','ยืนยันแจ้งลา',function(){
     g.disabled=true;
-    google.script.run.withSuccessHandler(function(r){ closeSheet(); toast('แจ้งลาแล้ว ('+r.type+') โค้ชได้รับแจ้งแล้ว'); appt(); })
+    google.script.run.withSuccessHandler(function(r){ appt(); leaveDone(x,r); })
       .withFailureHandler(function(e){ g.disabled=false; fail(e); }).requestLeave(TOKEN,x.ymd,x.time,ta.value);
   }); g.style.flex='1.4'; row.appendChild(g); sh.appendChild(row);
+}
+function leaveDone(x,r){
+  if(!r||!r.chatUrl){ closeSheet(); toast('แจ้งลาแล้ว ('+(r&&r.type||'')+') โค้ชได้รับแจ้งแล้ว'); return; }
+  var sh=sheet('แจ้งลาแล้ว');
+  sh.appendChild(el('div','kick','LEAVE · SENT')); sh.appendChild(el('h1',null,'แจ้งลาแล้ว'));
+  sh.appendChild(el('div','apday',x.label+' · '+r.type));
+  sh.appendChild(el('div','coachtip','โค้ชได้รับแจ้งแล้ว · กดปุ่มด้านล่างเพื่อส่งข้อความเข้าแชต LINE โค้ชด้วย โค้ชจะตอบกลับในแชตได้เลย'));
+  var a=el('a','gbtn','ส่งเข้าแชต LINE โค้ช'); a.href=r.chatUrl; a.target='_blank'; a.rel='noopener';
+  a.style.cssText='display:flex;align-items:center;justify-content:center;margin-top:14px;text-decoration:none'; a.onclick=function(){ setTimeout(closeSheet,400); };
+  sh.appendChild(a);
+  var row=el('div','btns'); row.appendChild(btn('ghost','ไม่ต้อง ปิด',closeSheet)); sh.appendChild(row);
 }
 function moveSheet(x){
   var sh=sheet('ขอเลื่อนนัด'), pick=null, opts=[];
