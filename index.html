@@ -771,7 +771,14 @@ function confirmSheet(o,slot){
   sh.appendChild(el('div','kick','CONFIRM'));
   sh.appendChild(el('h1',null,o.n));
   if(slot) sh.appendChild(el('div','apday',slot.label));
-  sh.appendChild(el('div','mut',o.known?'สถานะสัปดาห์นี้: '+(o.st||'ยังไม่ระบุ'):'ยังไม่มีชื่อนี้ในแท็บ ยืนยันนัด'));
+  sh.appendChild(el('div','mut',o.known?'สถานะสัปดาห์นี้: '+(o.st||'ยังไม่ระบุ'):'ยังไม่มีชื่อนี้ในรายชื่อลูกเทรน'));
+  if(!o.known){
+    var ab=btn('gbtn','เพิ่ม '+o.n+' ในรายชื่อลูกเทรน',function(){
+      ab.disabled=true;
+      google.script.run.withSuccessHandler(function(x){ toast('เพิ่ม '+x.n+' แล้ว · สร้างลิงก์ให้แล้ว'); AP.people=(AP.people||[]).concat([{n:x.n,st:'',link:x.link}]); msgSheet(AP.people[AP.people.length-1]); appt(); })
+        .withFailureHandler(function(e){ ab.disabled=false; fail(e); }).coachAddClient(TOKEN,o.n);
+    }); ab.style.marginTop='10px'; sh.appendChild(ab);
+  }
   if(o.known) ['ยืนยันแล้ว','ส่งแล้ว รอตอบ','ยังไม่ส่ง'].forEach(function(st){
     var b=btn('opt'+(o.st===st?' on':''),st,function(){
       b.disabled=true;
