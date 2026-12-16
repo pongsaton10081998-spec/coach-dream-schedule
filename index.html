@@ -371,6 +371,8 @@ var Q = new URLSearchParams(location.search);
 function store(k, v){ try{ if(v) localStorage.setItem(k, v); return v || localStorage.getItem(k) || ''; }catch(e){ return v || ''; } }
 var API_URL = store('cds_api', Q.get('api')) || API_DEFAULT;
 var TOKEN = store('cds_token', /^[a-f0-9]{32}$/.test(Q.get('t')||'') ? Q.get('t') : '');
+var MAIN_APP = 'https://pongsaton10081998-spec.github.io/coach-dream-app/';
+var FROMCD = store('cds_fromcd', Q.get('from')==='cd' ? '1' : '');
 var START = (Q.get('v')||'').replace(/[^a-z]/g,'');
 if (Q.get('t') || Q.get('api')) { try { history.replaceState(null, '', location.pathname + (START ? '?v=' + START : '')); } catch(e){} }
 
@@ -420,6 +422,13 @@ function appt(){
 function weekLabel(d){ return d.days.length ? d.days[0].dm+' – '+d.days[d.days.length-1].dm : ''; }
 function ptAppt(){
   var d=AP, a=app();
+  if(FROMCD){ var bk=el('a','ghost','← กลับแอป Coach Dream'); bk.href=MAIN_APP; bk.style.cssText='display:flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:12px'; a.appendChild(bk); }
+  else if(MAIN_APP){ var lc=el('div','card'); lc.appendChild(el('div',null,'รวมตารางนัดไว้ในแอป Coach Dream'));
+    lc.appendChild(el('div','mut','เข้าสู่ระบบครั้งเดียว ดูตารางนัด โปรแกรม และอีบุ๊กได้ในแอปเดียว ไม่ต้องเก็บลิงก์'));
+    var me=location.origin+location.pathname+'?t='+TOKEN+'&v=appt'+(API_URL?'&api='+encodeURIComponent(API_URL):'');
+    var lb=el('a','gbtn','เพิ่มเข้าแอป Coach Dream'); lb.href=MAIN_APP+'?sl='+encodeURIComponent(me); lb.style.cssText='display:flex;align-items:center;justify-content:center;margin-top:10px;text-decoration:none';
+    lb.onclick=function(){ try{ localStorage.setItem('cds_fromcd','1'); }catch(e){} };
+    lc.appendChild(lb); lc.style.marginBottom='12px'; a.appendChild(lc); }
   a.appendChild(el('div','kick','TRAINING SCHEDULE'));
   a.appendChild(el('h1',null,'ตารางนัดเทรน'));
   var sub=el('div','row'); sub.style.justifyContent='flex-start';
