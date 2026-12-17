@@ -423,7 +423,7 @@ function weekLabel(d){ return d.days.length ? d.days[0].dm+' – '+d.days[d.days
 function ptAppt(){
   var d=AP, a=app();
   if(FROMCD){ var bk=el('a','ghost','← กลับแอป Coach Dream'); bk.href=MAIN_APP; bk.style.cssText='display:flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:12px'; a.appendChild(bk); }
-  else if(MAIN_APP){ var lc=el('div','card'); lc.appendChild(el('div',null,'รวมตารางนัดไว้ในแอป Coach Dream'));
+  else if(false){ var lc=el('div','card'); lc.appendChild(el('div',null,'รวมตารางนัดไว้ในแอป Coach Dream'));
     lc.appendChild(el('div','mut','เข้าสู่ระบบครั้งเดียว ดูตารางนัด โปรแกรม และอีบุ๊กได้ในแอปเดียว ไม่ต้องเก็บลิงก์'));
     var me=location.origin+location.pathname+'?t='+TOKEN+'&v=appt'+(API_URL?'&api='+encodeURIComponent(API_URL):'');
     var lb=el('a','gbtn','เพิ่มเข้าแอป Coach Dream'); lb.href=MAIN_APP+'?sl='+encodeURIComponent(me); lb.style.cssText='display:flex;align-items:center;justify-content:center;margin-top:10px;text-decoration:none';
