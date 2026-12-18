@@ -356,6 +356,46 @@ h1,h2,.big,.count{color:#fff}
 .legend{color:rgba(255,255,255,.85)}
 .legend .wn{box-shadow:none}
 .legend .wfree{color:rgba(255,255,255,.8)}
+/* ══════ ลูกเล่น UI ชุดเดียวกับแอปลูกเทรน ══════ */
+body{background:radial-gradient(460px circle at 0% 100%,rgba(150,125,70,.42),transparent 70%),radial-gradient(380px circle at 100% 0%,rgba(110,100,85,.32),transparent 70%),linear-gradient(150deg,#10121A 0%,#1B1F2E 38%,#30364F 70%,#6E7592 100%) fixed}
+html{background:#10121A}
+/* ระลอกตอนกด */
+.rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.4);transform:scale(0);animation:srip .55s ease-out forwards;pointer-events:none}
+.card .rip,.sheet .rip,.apn .rip,.wn .rip{background:rgba(20,22,30,.14)}
+@keyframes srip{to{transform:scale(4);opacity:0}}
+.chip,.apn,.wn,.seg button,.gbtn,.ghost,.refresh,.prow,.freebtn,.sheet button{position:relative;overflow:hidden;transition:transform .12s ease}
+.chip:active,.apn:active,.wn:active,.gbtn:active,.ghost:active,.refresh:active,.prow:active{transform:scale(.96)}
+/* ปรากฏทีละชิ้นตอนเปลี่ยนหน้า */
+.rv{opacity:0;transform:translateY(16px);transition:opacity .5s cubic-bezier(.2,.9,.2,1),transform .5s cubic-bezier(.2,.9,.2,1)}
+.rv.shw{opacity:1;transform:none}
+/* แถบเลือกมุมมอง: ตัวชี้เลื่อนไหล */
+.seg.vw{position:relative}
+.seg.vw button{position:relative;z-index:1;background:transparent!important;box-shadow:none!important;transition:color .3s}
+.seg.vw .sind{position:absolute;top:4px;bottom:4px;border-radius:999px;background:#fff;box-shadow:inset 0 -2px 0 #D4AF37,0 6px 16px rgba(0,0,0,.2);transition:left .38s cubic-bezier(.2,.9,.2,1),width .38s cubic-bezier(.2,.9,.2,1)}
+/* ปัดเปลี่ยนวัน */
+.swdays{transition:none}
+.swin-l{animation:sinl .32s cubic-bezier(.2,.9,.2,1)}.swin-r{animation:sinr .32s cubic-bezier(.2,.9,.2,1)}
+@keyframes sinl{from{opacity:0;transform:translateX(40px)}}@keyframes sinr{from{opacity:0;transform:translateX(-40px)}}
+.swhint{text-align:center;font-size:12.5px;color:rgba(255,255,255,.6);margin:6px 0 2px;animation:swh 1.8s ease-in-out 3}
+@keyframes swh{50%{transform:translateX(8px)}}
+/* หน้าต่างล่าง: เลื่อนขึ้น + ปัดลงเพื่อปิด */
+.sheetbg{animation:sbg .25s ease}
+.sheetbg .sheet{animation:sup .38s cubic-bezier(.2,.9,.2,1);touch-action:pan-y}
+.sheet::before{content:"";display:block;width:42px;height:5px;border-radius:9px;background:rgba(20,22,30,.2);margin:-6px auto 12px}
+@keyframes sup{from{transform:translateY(100%)}}@keyframes sbg{from{opacity:0}}
+/* ดึงลงเพื่อรีเฟรช */
+.ptr{position:fixed;left:50%;top:10px;z-index:20;width:40px;height:40px;margin-left:-20px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.95);color:#12141C;box-shadow:0 8px 20px rgba(0,0,0,.3);transform:translateY(-70px);opacity:0;pointer-events:none;font-size:18px}
+.ptr.spin span{display:inline-block;animation:ptr 0.8s linear infinite}
+@keyframes ptr{to{transform:rotate(360deg)}}
+/* ตัวเลขสรุป */
+.sumrow>div{transition:transform .25s}
+/* วันนี้ในตารางสัปดาห์: เรืองเบาๆ */
+.wk th.today{position:relative}
+.wk th.today::after{content:"";position:absolute;right:8px;top:8px;width:6px;height:6px;border-radius:50%;background:#E7C65A;box-shadow:0 0 0 4px rgba(231,198,90,.25);animation:tdot 2s ease-in-out infinite}
+@keyframes tdot{50%{box-shadow:0 0 0 7px rgba(231,198,90,0)}}
+.toast{animation:tin .3s cubic-bezier(.2,.9,.2,1)}
+@keyframes tin{from{opacity:0;transform:translate(-50%,12px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -900,6 +940,61 @@ function decide(q,ok,b1,b2){
 var rf=document.getElementById('refresh'); rf.onclick=function(){ closeSheet(); appt(); };
 if(!TOKEN){ app().appendChild(el('div','center','ลิงก์ไม่ถูกต้อง เปิดจากลิงก์ที่โค้ชส่งให้อีกครั้ง')); }
 else appt();
+
+// ══════ ลูกเล่น UI ══════
+(function(){
+  var RM=matchMedia('(prefers-reduced-motion: reduce)').matches, app=document.getElementById('app');
+  function vib(n){ if(navigator.vibrate) try{ navigator.vibrate(n); }catch(e){} }
+  // ระลอก + สั่นเบาๆ
+  var SEL='.chip,.apn,.wn,.seg button,.gbtn,.ghost,.refresh,.prow,.freebtn,.sheet button';
+  document.addEventListener('pointerdown',function(e){ var b=e.target.closest&&e.target.closest(SEL); if(!b||b.disabled) return; vib(6); if(RM) return;
+    var r=b.getBoundingClientRect(), s=Math.max(r.width,r.height), d=document.createElement('span'); d.className='rip';
+    d.style.cssText='width:'+s+'px;height:'+s+'px;left:'+(e.clientX-r.left-s/2)+'px;top:'+(e.clientY-r.top-s/2)+'px'; b.appendChild(d); setTimeout(function(){ d.remove(); },600); },{passive:true});
+  // ตัวชี้แถบมุมมอง + ปรากฏทีละชิ้น + นับตัวเลข หลังวาดหน้าใหม่
+  var lastKey='', lastInd=null;
+  function countUp(el){ var t=el.textContent, m=t.match(/^(\d+)(.*)$/); if(!m||RM) return; var to=+m[1], rest=m[2], st=null;
+    (function f(ts){ if(!st) st=ts; var p=Math.min((ts-st)/700,1); el.textContent=Math.round(to*(1-Math.pow(1-p,3)))+rest; if(p<1) requestAnimationFrame(f); })(performance.now()); }
+  function after(){
+    var sg=app.querySelector('.seg.vw');
+    if(sg){ var on=sg.querySelector('button.on'); if(on){ var ind=document.createElement('span'); ind.className='sind'; sg.insertBefore(ind,sg.firstChild);
+      var L=on.offsetLeft, W=on.offsetWidth;
+      if(lastInd&&!RM){ ind.style.transition='none'; ind.style.left=lastInd[0]+'px'; ind.style.width=lastInd[1]+'px'; void ind.offsetWidth; ind.style.transition=''; }
+      ind.style.left=L+'px'; ind.style.width=W+'px'; lastInd=[L,W]; } }
+    var key=(window.APVIEW||'')+'|'+(window.APVIEW==='day'?window.APDAY:'')+'|'+(window.AP&&AP.days&&AP.days[0]?AP.days[0].ymd:'');
+    var fresh=key!==lastKey; lastKey=key;
+    if(fresh&&!RM){ [].forEach.call(app.children,function(c,i){ c.classList.add('rv'); c.style.transitionDelay=Math.min(i,8)*45+'ms'; });
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){ [].forEach.call(app.querySelectorAll('.rv'),function(c){ c.classList.add('shw'); }); }); });
+      [].forEach.call(app.querySelectorAll('.sumrow>div>b,.sumrow .v,.sumrow>div>:first-child'),countUp); }
+    var ch=app.querySelector('.chips'), co=ch&&ch.querySelector('.chip.on'); if(co) ch.scrollLeft=co.offsetLeft-ch.clientWidth/2+co.offsetWidth/2;
+    var ww=app.querySelector('.wkwrap'), th=ww&&ww.querySelector('th.today'); if(th&&fresh) ww.scrollLeft=Math.max(0,th.offsetLeft-110);
+  }
+  var pend=false; new MutationObserver(function(){ if(pend) return; pend=true; requestAnimationFrame(function(){ pend=false; after(); }); }).observe(app,{childList:true});
+  // ปัดซ้าย–ขวา เปลี่ยนวัน (มุมมองรายวัน)
+  var x0=0,y0=0,dx=0,lock=0,on=false;
+  app.addEventListener('touchstart',function(e){ if(window.APVIEW!=='day'||!window.AP||!app.querySelector('.apslot')) return; if(e.target.closest('.chips,input,textarea,.wkwrap')) return;
+    x0=e.touches[0].clientX; y0=e.touches[0].clientY; dx=0; lock=0; on=true; },{passive:true});
+  app.addEventListener('touchmove',function(e){ if(!on) return; var X=e.touches[0].clientX-x0, Y=e.touches[0].clientY-y0;
+    if(!lock&&(Math.abs(X)>12||Math.abs(Y)>12)) lock=Math.abs(X)>Math.abs(Y)*1.3?1:2; if(lock!==1) return; dx=X; app.style.transform='translateX('+X*0.35+'px)'; app.style.opacity=String(1-Math.min(Math.abs(X)/900,.3)); },{passive:true});
+  app.addEventListener('touchend',function(){ if(!on) return; on=false; app.style.transition='transform .25s,opacity .25s'; app.style.transform=''; app.style.opacity=''; setTimeout(function(){ app.style.transition=''; },260);
+    if(lock!==1||Math.abs(dx)<70) return; var ds=AP.days.map(function(z){ return z.ymd; }), i=ds.indexOf(APDAY)+(dx<0?1:-1);
+    if(i<0||i>=ds.length){ toast(dx<0?'วันสุดท้ายของสัปดาห์แล้ว':'วันแรกของสัปดาห์แล้ว'); return; }
+    APDAY=ds[i]; vib(10); coachAppt(); app.classList.remove('swin-l','swin-r'); void app.offsetWidth; app.classList.add(dx<0?'swin-l':'swin-r'); },{passive:true});
+  // ปัดหน้าต่างล่างลงเพื่อปิด
+  var sh=document.getElementById('sheet'), sy=null;
+  sh.addEventListener('touchstart',function(e){ sy=sh.scrollTop<=0&&!e.target.closest('input,textarea')?e.touches[0].clientY:null; },{passive:true});
+  sh.addEventListener('touchmove',function(e){ if(sy===null) return; var d=e.touches[0].clientY-sy; if(d>0){ sh.style.transition='none'; sh.style.transform='translateY('+d+'px)'; } },{passive:true});
+  sh.addEventListener('touchend',function(e){ if(sy===null) return; var d=e.changedTouches[0].clientY-sy; sy=null; sh.style.transition='transform .25s'; sh.style.transform='';
+    if(d>90) closeSheet(); setTimeout(function(){ sh.style.transition=''; },260); },{passive:true});
+  // ดึงลงเพื่อรีเฟรช
+  var ptr=document.createElement('div'); ptr.className='ptr'; ptr.innerHTML='<span>↻</span>'; document.body.appendChild(ptr);
+  var py=null, pd=0;
+  document.addEventListener('touchstart',function(e){ py=(window.scrollY<=0&&document.getElementById('sheetbg').style.display!=='flex')?e.touches[0].clientY:null; pd=0; },{passive:true});
+  document.addEventListener('touchmove',function(e){ if(py===null) return; pd=e.touches[0].clientY-py; if(pd<=0){ ptr.style.opacity=0; return; } var k=Math.min(pd,120);
+    ptr.style.opacity=String(Math.min(k/80,1)); ptr.style.transform='translateY('+(k-60)+'px) rotate('+k*3+'deg)'; },{passive:true});
+  document.addEventListener('touchend',function(){ if(py===null) return; py=null;
+    if(pd>90){ ptr.classList.add('spin'); ptr.style.transform='translateY(30px)'; vib(12); appt(); setTimeout(function(){ ptr.classList.remove('spin'); ptr.style.opacity=0; ptr.style.transform=''; },900); }
+    else { ptr.style.opacity=0; ptr.style.transform=''; } },{passive:true});
+})();
 </script>
 </body>
 </html>
