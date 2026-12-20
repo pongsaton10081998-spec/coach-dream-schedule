@@ -400,6 +400,41 @@ html{background:#10121A}
 .shgbg{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;z-index:-1;display:block;pointer-events:none}
 html.shgon body{background:transparent!important}
 html.shgon{background:#10121A}
+/* ══ เทศกาลคริสต์มาส (เปิดเองช่วง 15 ธ.ค. – 1 ม.ค.) ══ */
+.xsnow{position:fixed;inset:0;width:100vw;height:100vh;z-index:3;pointer-events:none}
+.xlights{position:fixed;left:0;right:0;top:0;height:34px;z-index:4;pointer-events:none;overflow:hidden}
+.xlights svg{width:100%;height:34px;display:block}
+.xlights .b{animation:xtw 1.6s ease-in-out infinite}
+.xlights .b:nth-child(3n){animation-delay:.5s}.xlights .b:nth-child(3n+1){animation-delay:1s}
+@keyframes xtw{50%{opacity:.35}}
+html.xon .apslot,html.xon .card{position:relative}
+html.xon .apslot::before,html.xon .card.hi::before{content:"";position:absolute;left:10px;right:10px;top:-5px;height:9px;border-radius:9px 9px 6px 6px;background:radial-gradient(10px 7px at 12% 70%,#fff 60%,transparent 62%),radial-gradient(14px 8px at 38% 60%,#fff 60%,transparent 62%),radial-gradient(11px 7px at 66% 70%,#fff 60%,transparent 62%),radial-gradient(13px 8px at 88% 60%,#fff 60%,transparent 62%),linear-gradient(#fff,#fff) 0 100%/100% 5px no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.12));opacity:.92;pointer-events:none}
+.xhat{position:absolute;width:22px;height:20px;left:-6px;top:-13px;transform:rotate(-18deg);pointer-events:none}
+html.xon .chip.on,html.xon .seg.vw button.on{overflow:visible!important}
+.xbuddy{position:absolute;z-index:6;width:46px;height:54px;pointer-events:auto;cursor:pointer;transition:left 3.2s linear;-webkit-tap-highlight-color:transparent}
+.xbuddy svg{width:100%;height:100%;overflow:visible}
+.xbuddy .bd{animation:xbob .36s ease-in-out infinite alternate;transform-origin:50% 100%}
+.xbuddy.idle .bd{animation:xbreath 1.4s ease-in-out infinite alternate}
+.xbuddy .lg1{animation:xleg .36s ease-in-out infinite alternate;transform-origin:15px 38px}
+.xbuddy .lg2{animation:xleg .36s ease-in-out infinite alternate-reverse;transform-origin:23px 38px}
+.xbuddy.idle .lg1,.xbuddy.idle .lg2{animation:none}
+.xbuddy.flip svg{transform:scaleX(-1)}
+.xbuddy.jump .bd{animation:xjump .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes xbob{to{transform:translateY(-2px) rotate(2deg)}}
+@keyframes xbreath{to{transform:scaleY(1.03)}}
+@keyframes xleg{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+@keyframes xjump{40%{transform:translateY(-26px) rotate(-12deg)}70%{transform:translateY(0) scaleY(.88)}}
+.xsay{position:absolute;z-index:7;bottom:100%;left:50%;transform:translate(-50%,-6px);white-space:nowrap;background:#fff;color:#12141C;font-size:12px;font-weight:800;padding:6px 10px;border-radius:12px;box-shadow:0 6px 16px rgba(0,0,0,.25);animation:xpop .25s cubic-bezier(.3,1.6,.5,1)}
+.xsay:after{content:"";position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:#fff}
+@keyframes xpop{from{opacity:0;transform:translate(-50%,4px) scale(.7)}}
+.xsleigh{position:fixed;z-index:-1;top:7vh;left:-140px;width:130px;pointer-events:none;opacity:.85;animation:xfly 9s linear forwards}
+@keyframes xfly{0%{transform:translate(0,0)}50%{transform:translate(60vw,-6vh)}100%{transform:translate(calc(100vw + 280px),2vh)}}
+.xtog{position:fixed;right:14px;bottom:16px;z-index:8;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(20,22,32,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:19px;display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.xtog.off{opacity:.55;filter:grayscale(1)}
+.xburst{position:fixed;z-index:9;pointer-events:none;width:6px;height:6px;border-radius:50%;background:#fff;animation:xb .7s ease-out forwards}
+@keyframes xb{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+@media(prefers-reduced-motion:reduce){.xsnow,.xsleigh{display:none}.xbuddy .bd,.xbuddy .lg1,.xbuddy .lg2,.xlights .b{animation:none!important}}
+html.xon .xhost{margin-top:50px!important}
 </style>
 </head>
 <body>
@@ -1037,6 +1072,76 @@ else appt();
   if(RM){ draw(performance.now()); addEventListener('resize',function(){ draw(performance.now()); }); return; }
   document.addEventListener('visibilitychange',function(){ if(!document.hidden&&vis) requestAnimationFrame(loop); });
   requestAnimationFrame(loop);
-})();</script>
+})();
+/* ══ เทศกาลคริสต์มาส: หิมะ ไฟประดับ หิมะบนการ์ด หมวกซานต้า เพื่อนตัวเล็ก และเลื่อนบิน ══ */
+(function(){
+  var now=new Date(), m=now.getMonth()+1, d=now.getDate(), FORCE=/[?&]xmas=1/.test(location.search);
+  if(!FORCE&&!((m===12&&d>=15)||(m===1&&d<=1))) return;
+  var RM=matchMedia('(prefers-reduced-motion: reduce)').matches, app=document.getElementById('app');
+  var ON=true; try{ ON=localStorage.getItem('cds_xmas')!=='0'; }catch(e){}
+  var tog=document.createElement('button'); tog.className='xtog'; tog.type='button'; tog.setAttribute('aria-label','เปิด/ปิดเอฟเฟกต์คริสต์มาส'); tog.textContent='❄'; document.body.appendChild(tog);
+  var snow=null, lights=null, buddy=null, sleighT=null, raf=0, alive=false;
+  tog.onclick=function(){ ON=!ON; try{ localStorage.setItem('cds_xmas',ON?'1':'0'); }catch(e){} ON?start():stop(); if(ON) toast('Merry Christmas! 🎄'); };
+
+  // ไฟประดับด้านบน
+  function makeLights(){ var w=420,n=16,s='<svg viewBox="0 0 '+w+' 34" preserveAspectRatio="none"><path d="M0 6 Q'+w/4+' 22 '+w/2+' 8 T'+w+' 6" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/>';
+    var C=['#E7C65A','#E85D5D','#6FD39A','#7FB3FF','#fff'];
+    for(var i=0;i<n;i++){ var x=(i+.5)*w/n, t=x/w, y=6+Math.sin(t*Math.PI*2)*-7+8*(1-Math.abs(t*2-1))*.6+6; s+='<g class="b"><rect x="'+(x-1.5)+'" y="'+(y-3)+'" width="3" height="3" fill="#555"/><ellipse cx="'+x+'" cy="'+(y+3)+'" rx="3" ry="4.2" fill="'+C[i%5]+'"/></g>'; }
+    var e=document.createElement('div'); e.className='xlights'; e.innerHTML=s+'</svg>'; return e; }
+
+  // หิมะ (canvas เบาๆ)
+  function makeSnow(){ var c=document.createElement('canvas'); c.className='xsnow'; var x=c.getContext('2d'), F=[], W=0,H=0, k=Math.min(devicePixelRatio||1,2);
+    function size(){ W=innerWidth; H=innerHeight; c.width=W*k; c.height=H*k; x.setTransform(k,0,0,k,0,0); }
+    size(); addEventListener('resize',size);
+    var N=Math.round(Math.min(70,W*H/9000)); for(var i=0;i<N;i++) F.push({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.2,v:.25+Math.random()*.6,a:Math.random()*6.28,o:.35+Math.random()*.5});
+    c._tick=function(){ x.clearRect(0,0,W,H); for(var i=0;i<F.length;i++){ var f=F[i]; f.y+=f.v; f.a+=.012; f.x+=Math.sin(f.a)*.35; if(f.y>H+4){ f.y=-4; f.x=Math.random()*W; } x.globalAlpha=f.o; x.beginPath(); x.arc(f.x,f.y,f.r,0,6.283); x.fillStyle='#fff'; x.fill(); } };
+    return c; }
+
+  // หมวกซานต้าบนปุ่มวันที่เลือก
+  var HAT='<svg class="xhat" viewBox="0 0 22 20"><path d="M3 15 C5 6 11 1 18 4 C15 6 14 9 15 15 Z" fill="#D94848"/><rect x="1" y="13.5" width="16" height="5" rx="2.5" fill="#fff"/><circle cx="18.5" cy="4" r="2.6" fill="#fff"/></svg>';
+  function hats(){ if(!ON) return; [].forEach.call(app.querySelectorAll('.chip.on,.seg.vw button.on'),function(b){ if(!b.querySelector('.xhat')){ b.style.position='relative'; b.insertAdjacentHTML('beforeend',HAT); } }); }
+
+  // เพื่อนตัวเล็ก: ตุ๊กตาหิมะยกดัมเบล ใส่หมวกไหมพรมสีทอง (ออกแบบเอง)
+  var BUD='<svg viewBox="0 0 38 44"><g class="lg1"><rect x="13" y="36" width="4" height="7" rx="2" fill="#2B2F42"/></g><g class="lg2"><rect x="21" y="36" width="4" height="7" rx="2" fill="#2B2F42"/></g>'+
+    '<g class="bd"><circle cx="19" cy="29" r="10" fill="#fff" stroke="#D9DCE6"/><circle cx="19" cy="26" r="1.1" fill="#2B2F42"/><circle cx="19" cy="30" r="1.1" fill="#2B2F42"/>'+
+    '<circle cx="19" cy="14" r="8" fill="#fff" stroke="#D9DCE6"/><circle cx="16" cy="13" r="1.2" fill="#12141C"/><circle cx="22" cy="13" r="1.2" fill="#12141C"/><path d="M19 15 l5 1.2 -5 1z" fill="#F08A3C"/><path d="M15.5 17.5 q3.5 2.4 7 0" fill="none" stroke="#12141C" stroke-width="1" stroke-linecap="round"/>'+
+    '<path d="M11 10 Q12 1 19 1 Q26 1 27 10 Z" fill="#E2BF55"/><rect x="10" y="8.5" width="18" height="3.6" rx="1.8" fill="#B8901A"/><circle cx="19" cy="1.5" r="2.4" fill="#fff"/>'+
+    '<path d="M11 19.5 h16 v3 h-16z" fill="#D94848"/><path d="M23 21 l3 6 -3 .5z" fill="#D94848"/>'+
+    '<g><line x1="6" y1="22" x2="11" y2="26" stroke="#8a6d1c" stroke-width="1.6" stroke-linecap="round"/><line x1="32" y1="22" x2="27" y2="26" stroke="#8a6d1c" stroke-width="1.6" stroke-linecap="round"/>'+
+    '<rect x="1" y="18.5" width="36" height="2" rx="1" fill="#555B70"/><rect x="0" y="15.5" width="3.4" height="8" rx="1.2" fill="#12141C"/><rect x="34.6" y="15.5" width="3.4" height="8" rx="1.2" fill="#12141C"/></g></g></svg>';
+  var SAY=['Merry Christmas! 🎄','อีกเซ็ตนะ! 💪','ฝึกครบได้ของขวัญ 🎁','อย่าลืมวอร์มอัป ❄','สุขสันต์วันคริสต์มาส ✨'], si=0, wt=0;
+  function placeBuddy(){ if(!ON) return; var cards=[].slice.call(app.querySelectorAll('.apslot,.card.hi,.card.ap')).filter(function(c){ return c.offsetWidth>0; });
+    if(!cards.length){ if(buddy){ buddy.remove(); buddy=null; } return; }
+    var host=cards[0]; [].forEach.call(app.querySelectorAll('.xhost'),function(x){ if(x!==host) x.classList.remove('xhost'); }); host.classList.add('xhost');
+    if(!buddy){ buddy=document.createElement('div'); buddy.className='xbuddy idle'; buddy.innerHTML=BUD; buddy.setAttribute('aria-label','ตุ๊กตาหิมะ'); buddy.onclick=function(e){ e.stopPropagation(); poke(); }; }
+    if(buddy.parentNode!==host){ host.appendChild(buddy); buddy.style.transition='none'; buddy.style.left=(host.clientWidth-70)+'px'; void buddy.offsetWidth; buddy.style.transition=''; }
+    buddy.style.top='-51px'; walk(); }
+  function walk(){ if(!buddy||!buddy.parentNode) return; clearTimeout(wt); var w=buddy.parentNode.clientWidth-54, cur=parseFloat(buddy.style.left)||0, to=Math.max(8,Math.min(w,8+Math.random()*(w-8)));
+    if(RM){ buddy.style.left=to+'px'; return; }
+    var dur=Math.max(1.2,Math.abs(to-cur)/45); buddy.style.transitionDuration=dur+'s'; buddy.classList.toggle('flip',to<cur); buddy.classList.remove('idle'); buddy.style.left=to+'px';
+    wt=setTimeout(function(){ if(!buddy) return; buddy.classList.add('idle'); wt=setTimeout(walk,1500+Math.random()*2500); },dur*1000); }
+  function poke(){ if(!buddy) return; buddy.classList.remove('jump'); void buddy.offsetWidth; buddy.classList.add('jump'); if(navigator.vibrate) try{ navigator.vibrate(12); }catch(e){}
+    var old=buddy.querySelector('.xsay'); if(old) old.remove(); var s=document.createElement('div'); s.className='xsay'; s.textContent=SAY[si++%SAY.length]; buddy.appendChild(s); setTimeout(function(){ s.remove(); },1800);
+    var r=buddy.getBoundingClientRect(); for(var i=0;i<10;i++){ var p=document.createElement('i'); p.className='xburst'; var a=Math.random()*6.28, dd=20+Math.random()*30; p.style.left=(r.left+r.width/2)+'px'; p.style.top=(r.top+10)+'px'; p.style.setProperty('--dx',Math.cos(a)*dd+'px'); p.style.setProperty('--dy',Math.sin(a)*dd+'px'); if(i%3===0) p.style.background='#E2BF55'; document.body.appendChild(p); setTimeout(function(q){ return function(){ q.remove(); }; }(p),750); } }
+
+  // เลื่อนซานต้าบินผ่านเป็นระยะ (ภาพเงา)
+  var SL='<svg viewBox="0 0 130 40"><g fill="rgba(255,255,255,.75)"><path d="M70 22 h34 q8 0 10 -8 l4 0 q-2 14 -14 16 h-34z"/><path d="M68 30 h50 q4 0 6 -3" stroke="rgba(255,255,255,.75)" stroke-width="2" fill="none"/><circle cx="92" cy="12" r="5"/><path d="M86 14 h12 l-2 8 h-8z"/>'+
+    '<path d="M14 22 q6 -6 16 -4 l10 -3 q3 -6 6 -4 l-2 5 q4 0 4 4 l-6 2 -4 8 -2 0 1 -6 -14 1 -4 6 -2 0 2 -7 q-5 -1 -5 -2z"/><path d="M42 22 q-2 -6 6 -10 M46 12 l3 -4 M44 13 l-2 -4"/></g><path d="M50 22 L70 24" stroke="rgba(255,255,255,.6)" stroke-width="1"/></svg>';
+  function sleigh(){ if(!ON||RM||document.hidden) return; var e=document.createElement('div'); e.className='xsleigh'; e.innerHTML=SL; document.body.appendChild(e); setTimeout(function(){ e.remove(); },9500); }
+
+  var mo=new MutationObserver(function(){ clearTimeout(mo._t); mo._t=setTimeout(function(){ hats(); placeBuddy(); },120); });
+  function loop(){ if(!alive) return; if(!document.hidden&&snow) snow._tick(); raf=requestAnimationFrame(loop); }
+  function start(){ document.documentElement.classList.add('xon'); tog.classList.remove('off');
+    if(!lights){ lights=makeLights(); document.body.appendChild(lights); }
+    if(!RM&&!snow){ snow=makeSnow(); document.body.appendChild(snow); }
+    alive=true; cancelAnimationFrame(raf); raf=requestAnimationFrame(loop);
+    mo.observe(app,{childList:true,subtree:false}); hats(); placeBuddy();
+    clearInterval(sleighT); setTimeout(sleigh,4000); sleighT=setInterval(sleigh,40000); }
+  function stop(){ document.documentElement.classList.remove('xon'); tog.classList.add('off'); alive=false; cancelAnimationFrame(raf);
+    if(snow){ snow.remove(); snow=null; } if(lights){ lights.remove(); lights=null; } if(buddy){ buddy.remove(); buddy=null; } [].forEach.call(document.querySelectorAll('.xhost'),function(x){ x.classList.remove('xhost'); }); clearTimeout(wt); clearInterval(sleighT); mo.disconnect();
+    [].forEach.call(document.querySelectorAll('.xhat,.xsleigh'),function(e){ e.remove(); }); }
+  ON?start():tog.classList.add('off');
+})();
+</script>
 </body>
 </html>
